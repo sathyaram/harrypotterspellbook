@@ -73,16 +73,29 @@ export default function AmbientScore() {
   const [ready, setReady] = useState(false);
 
   const host = useRef<HTMLDivElement>(null);
+  /**
+   * Only ever assigned from onReady. `new YT.Player()` hands back an object
+   * whose control methods do not exist yet — calling pauseVideo() on it throws
+   * — so the constructor's return value is useless for anything but teardown.
+   */
   const player = useRef<YTPlayer | null>(null);
+  /** The raw instance, kept solely so it can be destroyed if we never got ready. */
+  const instance = useRef<YTPlayer | null>(null);
+  /** Guards against a second player being built while the first is still loading. */
+  const starting = useRef(false);
   const indexRef = useRef(0);
 
   const cue = CUES[index];
 
   /** Build the player and start it. Only ever called from a user gesture. */
   const begin = useCallback(async () => {
-    if (player.current || !host.current) return;
+    if (player.current || starting.current || !host.current) return;
+    starting.current = true;
     await loadApi();
-    if (!window.YT?.Player || !host.current) return;
+    if (!window.YT?.Player || !host.current) {
+      starting.current = false;
+      return;
+    }
 
     // Start on whichever cue the page happened to pick, so repeat visits
     // don't always open with the same one.
@@ -90,7 +103,7 @@ export default function AmbientScore() {
     indexRef.current = first;
     setIndex(first);
 
-    player.current = new window.YT.Player(host.current, {
+    instance.current = new window.YT.Player(host.current, {
       videoId: CUES[first].videoId,
       playerVars: {
         autoplay: 1,
@@ -101,7 +114,11 @@ export default function AmbientScore() {
         rel: 0,
       },
       events: {
+        // The event target is the fully-wired player; this is the only place
+        // it's safe to start treating it as controllable.
         onReady: (e: { target: YTPlayer }) => {
+          player.current = e.target;
+          starting.current = false;
           e.target.setVolume(38);
           e.target.playVideo();
           setReady(true);
@@ -120,7 +137,10 @@ export default function AmbientScore() {
           if (e.data === state.PLAYING) setPlaying(true);
           if (e.data === state.PAUSED) setPlaying(false);
         },
-        onError: () => setPlaying(false),
+        onError: () => {
+          starting.current = false;
+          setPlaying(false);
+        },
       },
     });
   }, []);
@@ -140,21 +160,26 @@ export default function AmbientScore() {
   useEffect(() => {
     return () => {
       try {
-        player.current?.destroy();
+        // Destroy the raw instance — it exists even if onReady never fired.
+        instance.current?.destroy?.();
       } catch {
         /* the iframe may already be gone */
       }
       player.current = null;
+      instance.current = null;
+      starting.current = false;
     };
   }, []);
 
   const toggle = useCallback(() => {
-    if (!player.current) {
+    const p = player.current;
+    // Belt and braces: only treat it as a player once it really has controls.
+    if (!p || typeof p.playVideo !== "function") {
       void begin();
       return;
     }
-    if (playing) player.current.pauseVideo();
-    else player.current.playVideo();
+    if (playing) p.pauseVideo();
+    else p.playVideo();
   }, [begin, playing]);
 
   return (
