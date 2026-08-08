@@ -1,26 +1,475 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #05060c;
+  --color-ink-2: #0a0c18;
+  --color-parchment: #efe3c8;
+  --color-parchment-dim: #c9bb9c;
+  --color-gold: #d4af37;
+  --color-gold-soft: #e8cf8b;
+  --color-ember: #ff9d4d;
+
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-body: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-script: var(--font-tangerine), "Tangerine", cursive;
+
+  --animate-drift: drift 90s linear infinite;
+  --animate-twinkle: twinkle 4s ease-in-out infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-flicker: flicker 5s ease-in-out infinite;
+  --animate-rise: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, -25%, 0);
   }
 }
 
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-18px) rotate(3deg);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  45% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink);
+  color: var(--color-parchment);
+}
+
+body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* The night sky the whole site sits under. */
+.sky {
+  background:
+    radial-gradient(
+      ellipse 120% 80% at 50% -10%,
+      rgba(88, 60, 160, 0.35),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 90% 60% at 85% 15%,
+      rgba(20, 90, 140, 0.28),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 100% 70% at 10% 85%,
+      rgba(150, 60, 40, 0.16),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #05060c 0%, #080a16 45%, #05060c 100%);
+}
+
+/* Slow-moving fields of enchanted light. Three large blurred blobs on the GPU,
+   which is far cheaper than blurring in canvas every frame. */
+.aurora span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+}
+
+.aurora span:nth-child(1) {
+  width: 62vw;
+  height: 62vw;
+  top: -18%;
+  left: -12%;
+  background: radial-gradient(
+    circle,
+    rgba(140, 78, 255, 0.3),
+    rgba(140, 78, 255, 0) 68%
+  );
+  animation: aurora-a 46s ease-in-out infinite;
+}
+
+.aurora span:nth-child(2) {
+  width: 55vw;
+  height: 55vw;
+  top: 22%;
+  right: -16%;
+  background: radial-gradient(
+    circle,
+    rgba(0, 150, 190, 0.26),
+    rgba(0, 150, 190, 0) 68%
+  );
+  animation: aurora-b 61s ease-in-out infinite;
+}
+
+/* The hearth: warm firelight banked along the bottom of the page. */
+.aurora span:nth-child(3) {
+  width: 90vw;
+  height: 46vw;
+  bottom: -22%;
+  left: 5%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 122, 26, 0.24),
+    rgba(200, 60, 20, 0.1) 45%,
+    rgba(255, 90, 0, 0) 70%
+  );
+  animation: aurora-c 38s ease-in-out infinite;
+}
+
+@keyframes aurora-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14vw, 10vh, 0) scale(1.22);
+  }
+}
+
+@keyframes aurora-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  50% {
+    transform: translate3d(-16vw, -8vh, 0) scale(0.9);
+  }
+}
+
+/* Breathes like a fire that keeps catching. */
+@keyframes aurora-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  35% {
+    transform: translate3d(-6vw, -3vh, 0) scale(1.14);
+    opacity: 1;
+  }
+  70% {
+    transform: translate3d(5vw, 2vh, 0) scale(0.94);
+    opacity: 0.7;
+  }
+}
+
+/* Closing the practice overlay: the whole thing collapses inward and
+   dissolves, rather than being cut. Paired with the wand light snuffing out
+   in the 3D scene over the same duration. */
+/* A candle guttering: it flares up briefly, then collapses and goes out.
+   The flare is what makes the exit read as deliberate rather than as the
+   window simply being switched off. */
+@keyframes overlay-out {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0) brightness(1);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.015) translateY(-5px);
+    filter: blur(0) brightness(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9) translateY(22px);
+    filter: blur(18px) brightness(0.55);
+  }
+}
+
+.overlay-out {
+  animation: overlay-out 520ms cubic-bezier(0.33, 0, 0.75, 0.35) both;
+  transform-origin: 50% 45%;
+}
+
+/* The panel text falls away a touch faster than the backdrop, so the words
+   leave before the light does. */
+@keyframes panel-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.panel-out {
+  animation: panel-out 300ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/* Scroll-triggered reveal. The observer adds .is-visible. */
+/* No scale here: a half-revealed row would otherwise show cards at visibly
+   different sizes while the stagger plays out. */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  filter: blur(7px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Hero lettering: each character swings up out of the dark in turn. */
+.letter {
+  display: inline-block;
+  animation: letter-in 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotateX(-75deg) scale(0.9);
+    filter: blur(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Fine parchment-grain noise laid over everything. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.gold-text {
+  background: linear-gradient(
+    180deg,
+    #fff6d8 0%,
+    var(--color-gold-soft) 38%,
+    var(--color-gold) 62%,
+    #8a6b1d 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rule-gold {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(212, 175, 55, 0.55),
+    transparent
+  );
+}
+
+/* Tactile press feedback for anything clickable.
+   The spark snaps on instantly under the finger, then eases outward as you
+   release — pressing should feel immediate, letting go should feel like
+   something left the wand. */
+/* Declared in the components layer so Tailwind utilities still win. Written as
+   plain CSS this sets `position: relative`, which outranks a `fixed` utility on
+   the same element and rips fixed-position buttons out of the viewport. */
+@layer components {
+  .tap {
+    position: relative;
+    overflow: hidden;
+    transition:
+      transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 300ms ease,
+      background-color 300ms ease,
+      color 300ms ease,
+      box-shadow 300ms ease;
+  }
+
+  .tap:active {
+    transform: scale(0.955);
+  }
+
+  .tap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      circle at center,
+      color-mix(in srgb, var(--spark, var(--color-gold)) 45%, transparent),
+      transparent 68%
+    );
+    opacity: 0;
+    transform: scale(0.55);
+    transition:
+      opacity 480ms ease-out,
+      transform 480ms ease-out;
+  }
+
+  .tap:active::after {
+    opacity: 1;
+    transform: scale(1);
+    transition-duration: 0ms;
+  }
+}
+
+/* Obliviate: the record blurs and washes out before it is actually cleared. */
+.wiping {
+  animation: wipe-out 460ms cubic-bezier(0.4, 0, 0.9, 0.4) both;
+  pointer-events: none;
+}
+
+@keyframes wipe-out {
+  from {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(0.97);
+  }
+}
+
+/* Card hover: a 3D tilt driven by CSS vars the component writes. */
+.spell-card {
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    scale(var(--press, 1)) translateZ(0);
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.spell-card:hover {
+  transition:
+    transform 0.08s linear,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+/* Press: the card sinks under the cursor, and its own colour flares from the
+   point of contact the pointer handler already tracks. */
+.spell-card:active {
+  --press: 0.972;
+  transition: transform 0.11s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.spell-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--spell) 55%, transparent),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 520ms ease-out;
+}
+
+.spell-card:active::after {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+
+/* Light that tracks the cursor across the card face. */
+.spell-card__sheen {
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--spell) 42%, transparent),
+    transparent 62%
+  );
+}
+
+.spell-card__runes {
+  background-image: repeating-linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--spell) 22%, transparent) 0px,
+    color-mix(in srgb, var(--spell) 22%, transparent) 1px,
+    transparent 1px,
+    transparent 9px
+  );
+}
+
+::selection {
+  background: rgba(212, 175, 55, 0.35);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #05060c;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #3a3050, #1a1626);
+  border-radius: 99px;
+  border: 2px solid #05060c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
