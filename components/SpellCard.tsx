@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef } from "react";
 import { GESTURES } from "@/lib/gestures";
-import type { Spell } from "@/lib/spells";
+import { sourceOf, type Spell } from "@/lib/spells";
 
 /** Turn a gesture's normalized points into an SVG path in a 100×100 box. */
 export function gestureToPath(key: string): string {
@@ -108,6 +108,14 @@ export default function SpellCard({
         >
           {spell.type}
         </span>
+
+        {/* Only the non-book spells are marked. Book canon is the default and
+            carries no label, so the tag means "this one is unusual". */}
+        {spell.source && (
+          <span className="ml-auto mr-2 shrink-0 self-center rounded-full border border-white/10 px-2 py-0.5 font-display text-[0.5rem] uppercase tracking-[0.16em] text-parchment/40">
+            {sourceOf(spell) === "Films" ? "Film only" : "Game only"}
+          </span>
+        )}
 
         <span
           aria-label={`Difficulty ${spell.difficulty} of 5`}

@@ -2,10 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GESTURES, scoreStroke, strokeLength, type Point } from "@/lib/gestures";
+import { effectFor } from "@/lib/effects";
 import { recordAttempt } from "@/lib/scores";
 import { GESTURE_LABELS, type Spell } from "@/lib/spells";
 import { gestureToPath } from "./SpellCard";
-import WandScene, { type PointerState } from "./three/WandScene";
+import WandScene, {
+  type CastEffect,
+  type PointerState,
+} from "./three/WandScene";
 
 /** Minimum arc length (in half-heights) before we treat a stroke as a real attempt. */
 const MIN_STROKE = 0.35;
@@ -84,7 +88,7 @@ export default function PracticeOverlay({
 
   const [stroke, setStroke] = useState<Point[]>([]);
   const [result, setResult] = useState<Result | null>(null);
-  const [burst, setBurst] = useState({ trigger: 0, power: 0 });
+  const [effect, setEffect] = useState<CastEffect | null>(null);
   const [hasDrawn, setHasDrawn] = useState(false);
   const [closing, setClosing] = useState(false);
 
@@ -195,8 +199,17 @@ export default function PracticeOverlay({
     onScored?.();
 
     if (outcome.passed) {
-      setBurst((b) => ({ trigger: b.trigger + 1, power: score }));
-      // Let the burst take over from the drawn line.
+      // Fire the effect from where the stroke finished, thrown along the
+      // final segment — so the spell goes where you flicked it.
+      const last = pts[pts.length - 1];
+      const prev = pts[Math.max(0, pts.length - 4)];
+      setEffect((e) => ({
+        kind: effectFor(spell.id),
+        origin: [last.x, last.y],
+        direction: [last.x - prev.x, last.y - prev.y],
+        trigger: (e?.trigger ?? 0) + 1,
+      }));
+      // Let the effect take over from the drawn line.
       window.setTimeout(() => setStroke([]), 260);
     }
   }, [onScored, spell.gesture, spell.id]);
@@ -292,8 +305,7 @@ export default function PracticeOverlay({
           pointer={pointer}
           casting={casting}
           stroke={stroke}
-          burstTrigger={burst.trigger}
-          burstPower={burst.power}
+          effect={effect}
           closing={closing}
         />
       </div>

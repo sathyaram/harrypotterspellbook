@@ -10,6 +10,20 @@ export type SpellType =
   | "Healing"
   | "Dark Arts";
 
+/**
+ * Where a spell actually appears. Plenty of the best-known incantations were
+ * never written by Rowling — Arania Exumai and Everte Statum come from the
+ * films, Flipendo and Skurge from the games — so they're worth separating
+ * rather than passing off as book canon.
+ *
+ * Attribution has genuinely fuzzy edges: sometimes the *effect* is in a novel
+ * while the *incantation* was invented later for a game (Depulso is the clear
+ * case — Flitwick teaches the Banishing Charm in Goblet of Fire, but that word
+ * for it comes from the games). Those are filed under where the incantation
+ * comes from.
+ */
+export type SpellSource = "Books" | "Films" | "Games";
+
 export type Spell = {
   id: string;
   incantation: string;
@@ -22,7 +36,15 @@ export type Spell = {
   /** 1 = first year, 5 = wandwork for the very brave. */
   difficulty: 1 | 2 | 3 | 4 | 5;
   gesture: GestureKey;
+  /** Omitted means the novels — the default, and the large majority. */
+  source?: SpellSource;
 };
+
+export const SPELL_SOURCES: SpellSource[] = ["Books", "Films", "Games"];
+
+export function sourceOf(spell: Spell): SpellSource {
+  return spell.source ?? "Books";
+}
 
 export const SPELLS: Spell[] = [
   {
@@ -101,6 +123,7 @@ export const SPELLS: Spell[] = [
       "The exact opposite of Accio — hurls an object firmly away from the caster.",
     difficulty: 2,
     gesture: "thrust",
+    source: "Games",
   },
   {
     id: "expelliarmus",
@@ -232,6 +255,7 @@ export const SPELLS: Spell[] = [
     description: "Chills the air to ice, frosting whatever it touches solid.",
     difficulty: 3,
     gesture: "peak",
+    source: "Games",
   },
   {
     id: "reducto",
@@ -254,6 +278,7 @@ export const SPELLS: Spell[] = [
       "Produces a small, extremely loud explosion. Bombarda Maxima removes an entire wall.",
     difficulty: 4,
     gesture: "bolt",
+    source: "Films",
   },
   {
     id: "confringo",
@@ -339,6 +364,7 @@ export const SPELLS: Spell[] = [
     description: "Turns a small object into a bird and sends it flapping away.",
     difficulty: 3,
     gesture: "peak",
+    source: "Games",
   },
   {
     id: "avis",
@@ -822,6 +848,184 @@ export const SPELLS: Spell[] = [
       "A rush of green light and a sound like something huge rushing past. There is no counter-curse, and no shield. Unforgivable.",
     difficulty: 5,
     gesture: "bolt",
+  },
+
+  /* ---------------------------------------------------------------- */
+  /* Film-only — spoken on screen, never written in the novels         */
+  /* ---------------------------------------------------------------- */
+
+  {
+    id: "arania-exumai",
+    incantation: "Arania Exumai",
+    effect: "Spider-Repelling Spell",
+    type: "Charm",
+    color: "#ffe066",
+    description:
+      "Blasts a wall of light through advancing spiders. Lockhart never manages it; Harry does, in the Forbidden Forest, with Aragog's children closing in.",
+    difficulty: 3,
+    gesture: "bolt",
+    source: "Films",
+  },
+  {
+    id: "everte-statum",
+    incantation: "Everte Statum",
+    effect: "Throwing Jinx",
+    type: "Jinx",
+    color: "#b892ff",
+    description:
+      "Hurls the target backwards off their feet. Draco opens the duelling club with it, and Harry lands hard.",
+    difficulty: 2,
+    gesture: "thrust",
+    source: "Films",
+  },
+  {
+    id: "lumos-maxima",
+    incantation: "Lumos Maxima",
+    effect: "Bright Light Charm",
+    type: "Charm",
+    color: "#fff8dd",
+    description:
+      "Lumos taken to its limit — a blinding ball of light rather than a wand tip's glow.",
+    difficulty: 2,
+    gesture: "star",
+    source: "Films",
+  },
+  {
+    id: "bombarda-maxima",
+    incantation: "Bombarda Maxima",
+    effect: "Greater Exploding Charm",
+    type: "Charm",
+    color: "#ff6a2a",
+    description:
+      "Removes not a door but the entire wall it was set in. Umbridge uses it on the Room of Requirement.",
+    difficulty: 5,
+    gesture: "bolt",
+    source: "Films",
+  },
+  {
+    id: "protego-maxima",
+    incantation: "Protego Maxima",
+    effect: "Great Shield Charm",
+    type: "Charm",
+    color: "#9fe3ff",
+    description:
+      "A shield strong enough to be laid over a castle. Cast over Hogwarts before the final battle, it burns where it is struck.",
+    difficulty: 5,
+    gesture: "arc",
+    source: "Films",
+  },
+  {
+    id: "fianto-duri",
+    incantation: "Fianto Duri",
+    effect: "Shield-Hardening Charm",
+    type: "Charm",
+    color: "#d4af37",
+    description:
+      "Hardens a protective enchantment into something with weight, so it holds under assault. Spoken in the same breath as Protego Maxima.",
+    difficulty: 5,
+    gesture: "triangle",
+    source: "Films",
+  },
+  {
+    id: "repello-inimicum",
+    incantation: "Repello Inimicum",
+    effect: "Enemy-Repelling Charm",
+    type: "Charm",
+    color: "#7fd8c0",
+    description:
+      "Anything hostile that walks into the barrier is turned to dust. The third of the enchantments raised over Hogwarts.",
+    difficulty: 5,
+    gesture: "circle",
+    source: "Films",
+  },
+
+  /* ---------------------------------------------------------------- */
+  /* Game-only — invented for the video games                          */
+  /* ---------------------------------------------------------------- */
+
+  {
+    id: "flipendo",
+    incantation: "Flipendo",
+    effect: "Knockback Jinx",
+    type: "Jinx",
+    color: "#6fd3ff",
+    description:
+      "Knocks a target backwards, or flips a crate onto its side. Anyone who grew up with the games cast this a thousand times.",
+    difficulty: 1,
+    gesture: "flick",
+    source: "Games",
+  },
+  {
+    id: "skurge",
+    incantation: "Skurge",
+    effect: "Scouring Charm",
+    type: "Charm",
+    color: "#b6f0d8",
+    description:
+      "Scrubs away ectoplasm — the residue a ghost leaves behind. Of no use whatsoever on anything living.",
+    difficulty: 2,
+    gesture: "cutThrough",
+    source: "Games",
+  },
+  {
+    id: "spongify",
+    incantation: "Spongify",
+    effect: "Softening Charm",
+    type: "Charm",
+    color: "#ffb3d9",
+    description:
+      "Turns a hard surface soft and springy, which makes a stone floor something you can safely fall onto.",
+    difficulty: 2,
+    gesture: "arc",
+    source: "Games",
+  },
+  {
+    id: "verdimillious",
+    incantation: "Verdimillious",
+    effect: "Green Sparks",
+    type: "Charm",
+    color: "#7fe05a",
+    description:
+      "Throws out green sparks that reveal hidden magic and hurt anything dark they touch.",
+    difficulty: 2,
+    gesture: "star",
+    source: "Games",
+  },
+  {
+    id: "herbivicus",
+    incantation: "Herbivicus",
+    effect: "Herbivicus Charm",
+    type: "Charm",
+    color: "#6fc46f",
+    description:
+      "Rushes a plant through a season of growth in seconds — bud to flower while you watch.",
+    difficulty: 2,
+    gesture: "spiral",
+    source: "Games",
+  },
+  {
+    id: "ventus",
+    incantation: "Ventus",
+    effect: "Wind Spell",
+    type: "Charm",
+    color: "#cfe8f5",
+    description:
+      "Drives a jet of wind from the wand tip, strong enough to push back what is coming at you.",
+    difficulty: 2,
+    gesture: "helix",
+    source: "Games",
+  },
+  {
+    id: "titillando",
+    incantation: "Titillando",
+    effect: "Tickling Jinx",
+    type: "Jinx",
+    color: "#ffd1e8",
+    description:
+      "Sets the target squirming and helpless with laughter — a gentler cousin of Rictusempra.",
+    difficulty: 1,
+    gesture: "zigzag",
+    source: "Games",
   },
 ];
 

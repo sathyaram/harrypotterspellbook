@@ -6,8 +6,21 @@ import { Line, Trail } from "@react-three/drei";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { GESTURES, type Point } from "@/lib/gestures";
+import type { EffectKind } from "@/lib/effects";
+import SpellEffect from "./SpellEffect";
 
 export type PointerState = { x: number; y: number; down: boolean };
+
+/** A cast that landed: what to show, where, and which way it was thrown. */
+export type CastEffect = {
+  kind: EffectKind;
+  /** Stroke end, in half-height-normalized units. */
+  origin: [number, number];
+  /** Direction of the final stroke segment. */
+  direction: [number, number];
+  /** Increments per cast so the effect remounts and replays. */
+  trigger: number;
+};
 
 /** Soft round sprite so particles are dots rather than squares. */
 function useSpriteTexture() {
@@ -201,104 +214,28 @@ function DrawnStroke({ points, color }: { points: Point[]; color: string }) {
 
 /* ------------------------------------------------------------------ */
 
-const BURST_COUNT = 500;
-
-function Burst({ color, trigger, power }: { color: string; trigger: number; power: number }) {
-  const points = useRef<THREE.Points>(null);
-  const ring = useRef<THREE.Mesh>(null);
-  const sprite = useSpriteTexture();
-  const age = useRef(Infinity);
-
-  const { positions, velocities } = useMemo(() => {
-    const positions = new Float32Array(BURST_COUNT * 3);
-    const velocities = new Float32Array(BURST_COUNT * 3);
-    return { positions, velocities };
-  }, []);
-
-  useEffect(() => {
-    if (trigger === 0) return;
-    for (let i = 0; i < BURST_COUNT; i++) {
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      const speed = (0.6 + Math.random() * 2.6) * (0.5 + power);
-      positions[i * 3] = 0;
-      positions[i * 3 + 1] = 0;
-      positions[i * 3 + 2] = 0;
-      velocities[i * 3] = Math.sin(phi) * Math.cos(theta) * speed;
-      velocities[i * 3 + 1] = Math.sin(phi) * Math.sin(theta) * speed;
-      velocities[i * 3 + 2] = Math.cos(phi) * speed * 0.35;
-    }
-    const geo = points.current?.geometry;
-    if (geo) geo.attributes.position.needsUpdate = true;
-    age.current = 0;
-  }, [trigger, power, positions, velocities]);
-
-  useFrame((_, delta) => {
-    if (age.current === Infinity) return;
-    age.current += delta;
-    const t = age.current;
-
-    const geo = points.current?.geometry;
-    if (geo) {
-      const arr = geo.attributes.position.array as Float32Array;
-      const drag = Math.pow(0.12, delta);
-      for (let i = 0; i < BURST_COUNT; i++) {
-        arr[i * 3] += velocities[i * 3] * delta;
-        arr[i * 3 + 1] += velocities[i * 3 + 1] * delta - 0.35 * delta * t;
-        arr[i * 3 + 2] += velocities[i * 3 + 2] * delta;
-        velocities[i * 3] *= drag;
-        velocities[i * 3 + 1] *= drag;
-        velocities[i * 3 + 2] *= drag;
-      }
-      geo.attributes.position.needsUpdate = true;
-    }
-
-    const mat = points.current?.material as THREE.PointsMaterial | undefined;
-    if (mat) mat.opacity = Math.max(0, 1 - t / 1.6);
-
-    if (ring.current) {
-      const s = 0.2 + t * 7;
-      ring.current.scale.setScalar(s);
-      const rm = ring.current.material as THREE.MeshBasicMaterial;
-      rm.opacity = Math.max(0, 0.55 - t * 1.1);
-    }
-  });
-
+/**
+ * Places the effect at the point the stroke actually finished. The overlay
+ * works in half-height-normalized units, so the conversion to world units has
+ * to happen in here, where the viewport is known.
+ */
+function EffectLayer({
+  effect,
+  color,
+}: {
+  effect: CastEffect | null;
+  color: string;
+}) {
+  const scale = useUnitScale();
+  if (!effect) return null;
   return (
-    <group>
-      <points ref={points}>
-        <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[positions, 3]}
-            count={BURST_COUNT}
-            itemSize={3}
-          />
-        </bufferGeometry>
-        <pointsMaterial
-          size={0.075}
-          map={sprite}
-          color={color}
-          transparent
-          opacity={0}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={false}
-        />
-      </points>
-
-      <mesh ref={ring} scale={0.001}>
-        <ringGeometry args={[0.42, 0.5, 64]} />
-        <meshBasicMaterial
-          color={color}
-          transparent
-          opacity={0}
-          side={THREE.DoubleSide}
-          blending={THREE.AdditiveBlending}
-          toneMapped={false}
-        />
-      </mesh>
-    </group>
+    <SpellEffect
+      key={effect.trigger}
+      kind={effect.kind}
+      color={color}
+      origin={[effect.origin[0] * scale, effect.origin[1] * scale]}
+      direction={effect.direction}
+    />
   );
 }
 
@@ -364,8 +301,7 @@ export default function WandScene({
   pointer,
   casting,
   stroke,
-  burstTrigger,
-  burstPower,
+  effect,
   closing = false,
 }: {
   color: string;
@@ -373,8 +309,8 @@ export default function WandScene({
   pointer: React.RefObject<PointerState>;
   casting: React.RefObject<boolean>;
   stroke: Point[];
-  burstTrigger: number;
-  burstPower: number;
+  /** Set when a cast succeeds; null the rest of the time. */
+  effect: CastEffect | null;
   /** True while the overlay is dissolving, so the scene can bow out. */
   closing?: boolean;
 }) {
@@ -398,7 +334,7 @@ export default function WandScene({
         casting={casting}
         closing={closing}
       />
-      <Burst color={color} trigger={burstTrigger} power={burstPower} />
+      <EffectLayer effect={effect} color={color} />
 
       <EffectComposer>
         <Bloom
