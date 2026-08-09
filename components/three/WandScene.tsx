@@ -54,17 +54,22 @@ function Wand({
   color,
   casting,
   closing,
+  sheathed,
 }: {
   pointer: React.RefObject<PointerState>;
   color: string;
   casting: React.RefObject<boolean>;
   closing: boolean;
+  /** Put the wand away — the pointer is over a control, not the canvas. */
+  sheathed: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
   const tip = useRef<THREE.Mesh>(null);
   const light = useRef<THREE.PointLight>(null);
   const scale = useUnitScale();
   const current = useRef(new THREE.Vector2(0, 0));
+  /** Eased 1 → 0 so the wand withdraws rather than blinking out. */
+  const shown = useRef(1);
 
   useFrame((state, delta) => {
     if (!group.current) return;
@@ -115,8 +120,15 @@ function Wand({
       return;
     }
 
+    // Withdraw the wand while the pointer is over a control. Mid-stroke it
+    // stays put: vanishing the wand in the middle of a cast would be worse
+    // than overlapping a button.
+    const target = sheathed && !casting.current ? 0 : 1;
+    shown.current += (target - shown.current) * Math.min(1, delta * 14);
+    group.current.scale.setScalar(Math.max(0.0001, shown.current));
+
     const pulse = casting.current ? 1.6 + Math.sin(state.clock.elapsedTime * 18) * 0.35 : 0.75;
-    if (light.current) light.current.intensity = pulse * 6;
+    if (light.current) light.current.intensity = pulse * 6 * shown.current;
     if (tip.current) {
       const s = casting.current ? 1.35 : 1;
       tip.current.scale.setScalar(THREE.MathUtils.lerp(tip.current.scale.x, s, 0.15));
@@ -309,6 +321,7 @@ export default function WandScene({
   stroke,
   effect,
   closing = false,
+  sheathed = false,
 }: {
   color: string;
   gesture: string;
@@ -317,6 +330,8 @@ export default function WandScene({
   stroke: Point[];
   /** Set when a cast succeeds; null the rest of the time. */
   effect: CastEffect | null;
+  /** Withdraw the wand — the pointer is over a control rather than the canvas. */
+  sheathed?: boolean;
   /** True while the overlay is dissolving, so the scene can bow out. */
   closing?: boolean;
 }) {
@@ -339,6 +354,7 @@ export default function WandScene({
         color={color}
         casting={casting}
         closing={closing}
+        sheathed={sheathed}
       />
       <EffectLayer effect={effect} color={color} />
 

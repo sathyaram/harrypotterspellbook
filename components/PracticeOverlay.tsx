@@ -91,6 +91,18 @@ export default function PracticeOverlay({
   const [effect, setEffect] = useState<CastEffect | null>(null);
   const [hasDrawn, setHasDrawn] = useState(false);
   const [closing, setClosing] = useState(false);
+  /**
+   * True while the pointer is over one of the panel's controls. The buttons sit
+   * outside the drawing surface, so they swallow pointermove — without this the
+   * wand freezes at its last position, sitting on top of the very button you
+   * were reaching for.
+   */
+  const [overControl, setOverControl] = useState(false);
+
+  const controlHover = {
+    onPointerEnter: () => setOverControl(true),
+    onPointerLeave: () => setOverControl(false),
+  };
 
   const exitTimer = useRef<number | null>(null);
 
@@ -311,6 +323,7 @@ export default function PracticeOverlay({
           stroke={stroke}
           effect={effect}
           closing={closing}
+          sheathed={overControl}
         />
       </div>
 
@@ -359,7 +372,8 @@ export default function PracticeOverlay({
             ref={closeButton}
             type="button"
             onClick={requestClose}
-            className="tap pointer-events-auto rounded-full border border-white/15 px-5 py-2 font-display text-[0.72rem] uppercase tracking-[0.24em] text-parchment/60 hover:border-gold/60 hover:text-gold-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+            {...controlHover}
+            className="tap pointer-events-auto cursor-pointer rounded-full border border-white/15 px-5 py-2 font-display text-[0.72rem] uppercase tracking-[0.24em] text-parchment/60 hover:border-gold/60 hover:text-gold-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
           >
             Close · Esc
           </button>
@@ -387,7 +401,8 @@ export default function PracticeOverlay({
               <button
                 type="button"
                 onClick={reset}
-                className="tap pointer-events-auto mt-7 rounded-full border border-gold/35 bg-gold/5 px-6 py-2.5 font-display text-[0.72rem] uppercase tracking-[0.28em] text-gold-soft hover:border-gold/80 hover:bg-gold/10"
+                {...controlHover}
+                className="tap pointer-events-auto mt-7 cursor-pointer rounded-full border border-gold/35 bg-gold/5 px-6 py-2.5 font-display text-[0.72rem] uppercase tracking-[0.28em] text-gold-soft hover:border-gold/80 hover:bg-gold/10"
               >
                 Cast again
               </button>
