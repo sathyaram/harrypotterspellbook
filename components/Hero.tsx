@@ -52,9 +52,11 @@ export default function Hero({ count }: { count: number }) {
       frame = 0;
       const y = window.scrollY;
       const progress = Math.min(1, y / (window.innerHeight * 0.9));
+      // transform and opacity only. Animating `filter: blur()` per scroll frame
+      // forces a full repaint of the hero every frame instead of staying on the
+      // compositor, which is what made scrolling stutter on phones.
       el.style.transform = `translate3d(0, ${y * 0.28}px, 0) scale(${1 - progress * 0.06})`;
       el.style.opacity = `${1 - progress * 0.95}`;
-      el.style.filter = `blur(${progress * 7}px)`;
     };
 
     const onScroll = () => {

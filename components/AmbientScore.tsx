@@ -71,6 +71,8 @@ export default function AmbientScore() {
   const [playing, setPlaying] = useState(false);
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
+  /** Tucked away to a small disc so it isn't sitting there the whole visit. */
+  const [collapsed, setCollapsed] = useState(false);
 
   const host = useRef<HTMLDivElement>(null);
   /**
@@ -87,15 +89,22 @@ export default function AmbientScore() {
 
   const cue = CUES[index];
 
-  /** Build the player and start it. Only ever called from a user gesture. */
-  const begin = useCallback(async () => {
+  /**
+   * Build the player and start it. Only ever called from a user gesture.
+   *
+   * Deliberately NOT async on the hot path: iOS only honours playback that
+   * begins synchronously inside a user gesture, and awaiting the API script
+   * dropped us out of that window — which is why the score never started on
+   * mobile. The API is preloaded on mount, so by the time anyone taps, this
+   * runs straight through. The await below is only the cold fallback.
+   */
+  const build = useCallback(() => {
     if (player.current || starting.current || !host.current) return;
-    starting.current = true;
-    await loadApi();
-    if (!window.YT?.Player || !host.current) {
+    if (!window.YT?.Player) {
       starting.current = false;
       return;
     }
+    starting.current = true;
 
     // Start on whichever cue the page happened to pick, so repeat visits
     // don't always open with the same one.
@@ -145,9 +154,26 @@ export default function AmbientScore() {
     });
   }, []);
 
-  // Arm on the first interaction anywhere, whatever it is.
+  /** Start from a gesture, falling back to awaiting the API if it's cold. */
+  const begin = useCallback(() => {
+    if (window.YT?.Player) {
+      build();
+      return;
+    }
+    void loadApi().then(build);
+  }, [build]);
+
+  // Fetch the API up front, on idle, so a later tap can start playback without
+  // waiting on a network round trip inside the gesture window.
   useEffect(() => {
-    const onFirst = () => void begin();
+    void loadApi();
+  }, []);
+
+  // Arm on the first interaction anywhere. On iOS this often will not be
+  // honoured — Safari wants the gesture to be on the control itself — so the
+  // Sonorus button remains the reliable way in.
+  useEffect(() => {
+    const onFirst = () => begin();
     const opts = { once: true, passive: true } as const;
     window.addEventListener("pointerdown", onFirst, opts);
     window.addEventListener("keydown", onFirst, opts);
@@ -175,7 +201,7 @@ export default function AmbientScore() {
     const p = player.current;
     // Belt and braces: only treat it as a player once it really has controls.
     if (!p || typeof p.playVideo !== "function") {
-      void begin();
+      begin();
       return;
     }
     if (playing) p.pauseVideo();
@@ -194,42 +220,75 @@ export default function AmbientScore() {
         <div ref={host} />
       </div>
 
-      <button
-        type="button"
-        onClick={toggle}
-        aria-pressed={playing}
-        aria-label={playing ? "Silence the score" : "Play the score"}
-        className="tap group fixed bottom-6 right-6 z-40 flex items-center gap-3 rounded-full border border-gold/25 bg-ink/80 px-4 py-2.5 backdrop-blur-md hover:border-gold/70 hover:shadow-[0_0_40px_-10px_rgba(192,152,60,0.8)]"
-      >
-        <span aria-hidden className="flex h-4 items-end gap-[3px]">
-          {[0, 1, 2, 3].map((i) => (
-            <span
-              key={i}
-              className="w-[2px] rounded-full bg-gold-soft transition-all duration-300"
-              style={
-                playing
-                  ? {
-                      height: "100%",
-                      animation: `twinkle ${1.1 + i * 0.37}s ease-in-out ${i * 0.15}s infinite`,
-                    }
-                  : { height: "4px", opacity: 0.4 }
-              }
-            />
-          ))}
-        </span>
-
-        <span className="flex flex-col items-start leading-tight">
-          <span className="font-display text-[0.75rem] uppercase tracking-[0.24em] text-gold-soft/85">
-            {playing ? "Silencio" : "Sonorus"}
+      {/* Equaliser bars, shared by both states. */}
+      {(() => {
+        const bars = (
+          <span aria-hidden className="flex h-4 items-end gap-[3px]">
+            {[0, 1, 2, 3].map((i) => (
+              <span
+                key={i}
+                className="w-[2px] rounded-full bg-gold-soft transition-all duration-300"
+                style={
+                  playing
+                    ? {
+                        height: "100%",
+                        animation: `twinkle ${1.1 + i * 0.37}s ease-in-out ${i * 0.15}s infinite`,
+                      }
+                    : { height: "4px", opacity: 0.4 }
+                }
+              />
+            ))}
           </span>
-          {/* Only claim to be playing something once we actually are. */}
-          {ready && (
-            <span className="max-w-[10rem] truncate text-[0.8rem] text-parchment/40">
-              {playing ? cue.title : "Paused"}
-            </span>
-          )}
-        </span>
-      </button>
+        );
+
+        // Collapsed: a small disc, out of the way but still reachable.
+        if (collapsed) {
+          return (
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              aria-label="Show the score controls"
+              className="tap fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-gold/25 bg-ink/80 backdrop-blur-md hover:border-gold/70"
+            >
+              {bars}
+            </button>
+          );
+        }
+
+        return (
+          <div className="fixed bottom-6 right-6 z-40 flex items-center gap-1.5 rounded-full border border-gold/25 bg-ink/85 pl-4 pr-1.5 py-2 backdrop-blur-md">
+            <button
+              type="button"
+              onClick={toggle}
+              aria-pressed={playing}
+              aria-label={playing ? "Silence the score" : "Play the score"}
+              className="tap flex items-center gap-3 rounded-full px-1 py-0.5"
+            >
+              {bars}
+              <span className="flex flex-col items-start leading-tight">
+                <span className="font-display text-[0.75rem] uppercase tracking-[0.24em] text-gold-soft">
+                  {playing ? "Silencio" : "Sonorus"}
+                </span>
+                {/* Only claim to be playing something once we actually are. */}
+                {ready && (
+                  <span className="max-w-[9rem] truncate text-[0.8rem] text-parchment/70">
+                    {playing ? cue.title : "Paused"}
+                  </span>
+                )}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCollapsed(true)}
+              aria-label="Hide the score controls"
+              className="tap flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[1.05rem] leading-none text-parchment/55 hover:bg-white/10 hover:text-parchment"
+            >
+              ×
+            </button>
+          </div>
+        );
+      })()}
     </>
   );
 }

@@ -50,12 +50,35 @@ export default function PracticeRecordPanel({
   if (rows.length === 0) return null;
 
   return (
-    <section className="mx-auto mb-20 max-w-3xl">
-      <div className="rounded-2xl border border-gold/15 bg-white/[0.02] p-7">
+    <>
+      {/* Phones: a slim bar pinned to the top with the headline figures only.
+          Fixed, so it stays out of the page flow rather than pushing the index
+          down, and it sits below the practice overlay's z-50 so opening a spell
+          covers it. The ranked list is desktop-only — it needs the width. */}
+      <div className="fixed inset-x-0 top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-md sm:hidden">
+        <dl className="mx-auto flex max-w-lg items-center justify-between gap-2 px-4 py-2">
+          {[
+            { label: "Practised", value: `${stats.practised}/${SPELLS.length}` },
+            { label: "Mastered", value: String(stats.mastered) },
+            { label: "Attempts", value: String(stats.attempts) },
+            { label: "Average", value: `${Math.round(stats.average * 100)}%` },
+          ].map((s) => (
+            <div key={s.label} className="text-center">
+              <dt className="font-display text-[0.6rem] uppercase tracking-[0.14em] text-parchment/60">
+                {s.label}
+              </dt>
+              <dd className="font-display text-base text-gold-soft">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <section className="mx-auto mb-20 hidden max-w-3xl sm:block">
+        <div className="rounded-2xl border border-gold/15 bg-white/[0.02] p-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h3 className="gold-text font-display text-2xl">Your Practice Record</h3>
-            <p className="mt-1 font-script text-2xl text-parchment/50">
+            <p className="mt-1 font-script text-2xl text-parchment/72">
               kept in this browser alone
             </p>
           </div>
@@ -64,7 +87,7 @@ export default function PracticeRecordPanel({
             type="button"
             onClick={obliviate}
             disabled={wiping}
-            className="tap rounded-full border border-white/10 px-4 py-1.5 font-display text-[0.7rem] uppercase tracking-[0.2em] text-parchment/40 hover:border-gold/40 hover:text-parchment/80"
+            className="tap rounded-full border border-white/10 px-4 py-1.5 font-display text-[0.7rem] uppercase tracking-[0.2em] text-parchment/65 hover:border-gold/40 hover:text-parchment/80"
           >
             Obliviate
           </button>
@@ -81,7 +104,7 @@ export default function PracticeRecordPanel({
             { label: "Average", value: `${Math.round(stats.average * 100)}%` },
           ].map((s) => (
             <div key={s.label}>
-              <dt className="font-display text-[0.68rem] uppercase tracking-[0.22em] text-parchment/35">
+              <dt className="font-display text-[0.68rem] uppercase tracking-[0.22em] text-parchment/60">
                 {s.label}
               </dt>
               <dd className="mt-1 font-display text-2xl text-gold-soft">
@@ -97,7 +120,7 @@ export default function PracticeRecordPanel({
               key={row.spell.id}
               className="flex items-center gap-4 rounded-lg px-3 py-2.5 transition-colors duration-300 hover:bg-white/[0.03]"
             >
-              <span className="w-6 shrink-0 text-right font-display text-sm text-parchment/25">
+              <span className="w-6 shrink-0 text-right font-display text-sm text-parchment/55">
                 {i + 1}
               </span>
 
@@ -114,7 +137,7 @@ export default function PracticeRecordPanel({
                 <span className="block truncate font-display text-base text-parchment/85">
                   {row.spell.incantation}
                 </span>
-                <span className="block text-[0.85rem] text-parchment/35">
+                <span className="block text-[0.85rem] text-parchment/60">
                   {row.grade} · {row.attempts}{" "}
                   {row.attempts === 1 ? "attempt" : "attempts"}
                 </span>
@@ -140,7 +163,8 @@ export default function PracticeRecordPanel({
             </li>
           ))}
         </ol>
-      </div>
-    </section>
+        </div>
+      </section>
+    </>
   );
 }

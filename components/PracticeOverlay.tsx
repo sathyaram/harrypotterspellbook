@@ -15,8 +15,8 @@ import WandScene, {
 const MIN_STROKE = 0.35;
 /** Only record a new sample once the wand has travelled this far. */
 const SAMPLE_STEP = 0.02;
-/** Movement while held that counts as a drag rather than a click-to-begin. */
-const DRAG_THRESHOLD = 0.1;
+/** Path length travelled while held that counts as a drag, not a click-to-begin. */
+const DRAG_THRESHOLD = 0.12;
 /** Must match the .overlay-out animation duration in globals.css. */
 const EXIT_MS = 520;
 const PASS_MARK = 0.65;
@@ -80,8 +80,6 @@ export default function PracticeOverlay({
   const pointer = useRef<PointerState>({ x: 0, y: 0, down: false });
   const casting = useRef(false);
   const raw = useRef<Point[]>([]);
-  /** Where the current press began, used to tell a drag from a click. */
-  const pressOrigin = useRef<Point | null>(null);
 
   const [stroke, setStroke] = useState<Point[]>([]);
   const [result, setResult] = useState<Result | null>(null);
@@ -187,10 +185,17 @@ export default function PracticeOverlay({
     };
   }, [onClose]);
 
-  /** Client coords → space normalized by half-height, so shapes keep their aspect. */
+  /**
+   * Client coords → normalized space, dividing both axes by half the *smaller*
+   * viewport dimension. Aspect ratio is preserved (a circle drawn on screen is
+   * still a circle), and both axes are guaranteed at least ±1 of range — so a
+   * gesture spanning ±0.9 always fits. Normalizing by half-height meant a
+   * portrait phone only had ±0.46 of horizontal room and wide gestures ran off
+   * the sides, which made them impossible to trace.
+   */
   const toLocal = useCallback((clientX: number, clientY: number): Point => {
     const rect = surface.current!.getBoundingClientRect();
-    const half = rect.height / 2;
+    const half = Math.min(rect.width, rect.height) / 2;
     return {
       x: (clientX - rect.left - rect.width / 2) / half,
       y: -(clientY - rect.top - rect.height / 2) / half,
@@ -253,7 +258,6 @@ export default function PracticeOverlay({
         /* synthetic or already-released pointer — capture is only an optimisation */
       }
       casting.current = true;
-      pressOrigin.current = p;
       raw.current = [p];
       setStroke([p]);
       setResult(null);
@@ -282,22 +286,12 @@ export default function PracticeOverlay({
     if (!casting.current) return;
     pointer.current.down = false;
 
-    // Travelled a real distance with the button held → that was a drag, so the
-    // stroke is done. Barely moved → treat it as "click to begin" and keep
-    // recording until the next click.
-    const origin = pressOrigin.current;
-    const last = raw.current[raw.current.length - 1];
-    const travelled =
-      origin && last ? Math.hypot(last.x - origin.x, last.y - origin.y) : 0;
-
-    if (travelled > DRAG_THRESHOLD) finish();
+    // Measure how far the pointer actually travelled along the path, not how
+    // far it ended up from where it started. A closed shape — the square, the
+    // circle, the triangle — finishes where it began, so displacement is ~0 and
+    // releasing the button never registered as a completed drag.
+    if (strokeLength(raw.current) > DRAG_THRESHOLD) finish();
   }, [finish]);
-
-  const reset = useCallback(() => {
-    raw.current = [];
-    setStroke([]);
-    setResult(null);
-  }, []);
 
   return (
     <div
@@ -364,7 +358,7 @@ export default function PracticeOverlay({
             >
               {spell.incantation}
             </h2>
-            <p className="mt-2 font-display text-[0.75rem] uppercase tracking-[0.24em] text-parchment/45">
+            <p className="mt-2 font-display text-[0.75rem] uppercase tracking-[0.24em] text-parchment/70">
               {spell.effect}
             </p>
             <p className="mt-4 hidden max-w-xs text-base leading-relaxed text-parchment/60 sm:block">
@@ -379,7 +373,7 @@ export default function PracticeOverlay({
             {...controlHover}
             className="tap pointer-events-auto cursor-pointer rounded-full border border-white/15 px-5 py-2 font-display text-[0.72rem] uppercase tracking-[0.24em] text-parchment/60 hover:border-gold/60 hover:text-gold-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
           >
-            Close · Esc
+            Close
           </button>
         </div>
 
@@ -396,20 +390,15 @@ export default function PracticeOverlay({
               >
                 {result.grade}
               </p>
-              <p className="mt-3 font-display text-sm uppercase tracking-[0.35em] text-parchment/45">
+              <p className="mt-3 font-display text-sm uppercase tracking-[0.35em] text-parchment/70">
                 {Math.round(result.score * 100)}% accuracy
               </p>
-              <p className="mt-4 max-w-sm text-base italic text-parchment/60">
+              <p className="mt-4 max-w-sm text-base italic text-parchment/70">
                 {result.note}
               </p>
-              <button
-                type="button"
-                onClick={reset}
-                {...controlHover}
-                className="tap pointer-events-auto mt-7 cursor-pointer rounded-full border border-gold/35 bg-gold/5 px-6 py-2.5 font-display text-[0.72rem] uppercase tracking-[0.28em] text-gold-soft hover:border-gold/80 hover:bg-gold/10"
-              >
-                Cast again
-              </button>
+              <p className="mt-5 font-display text-[0.72rem] uppercase tracking-[0.24em] text-parchment/55">
+                Draw again to retry
+              </p>
             </div>
           </div>
         )}
@@ -433,7 +422,7 @@ export default function PracticeOverlay({
               />
             </svg>
             <div>
-              <p className="font-display text-[0.7rem] uppercase tracking-[0.24em] text-parchment/40">
+              <p className="font-display text-[0.7rem] uppercase tracking-[0.24em] text-parchment/65">
                 Wand movement
               </p>
               <p className="mt-1 font-display text-base text-parchment/85">
@@ -443,7 +432,7 @@ export default function PracticeOverlay({
           </div>
 
           {!hasDrawn && (
-            <p className="animate-flicker max-w-[17rem] text-right text-base italic leading-relaxed text-parchment/50">
+            <p className="animate-flicker max-w-[17rem] text-right text-base italic leading-relaxed text-parchment/72">
               Trace the glowing path in one unbroken movement — either press and
               drag, or click once to begin and click again to finish.
             </p>

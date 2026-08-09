@@ -204,7 +204,17 @@ export default function NightSky() {
     // Resize reallocates every star and ember, so don't do it on every one of
     // the dozens of events a single window drag emits.
     let resizeTimer = 0;
+    let lastW = window.innerWidth;
+    let lastH = window.innerHeight;
     const onResize = () => {
+      // Mobile browsers fire resize every time the URL bar slides in or out.
+      // Rebuilding the whole field for that shows up as a visible shudder, so
+      // only react to a real width change or a large height change (rotation).
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w === lastW && Math.abs(h - lastH) < 140) return;
+      lastW = w;
+      lastH = h;
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(resize, 150);
     };

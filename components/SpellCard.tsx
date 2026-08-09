@@ -112,7 +112,7 @@ export default function SpellCard({
         {/* Only the non-book spells are marked. Book canon is the default and
             carries no label, so the tag means "this one is unusual". */}
         {spell.source && (
-          <span className="ml-auto mr-2 shrink-0 self-center rounded-full border border-white/10 px-2 py-0.5 font-display text-[0.62rem] uppercase tracking-[0.16em] text-parchment/40">
+          <span className="ml-auto mr-2 shrink-0 self-center rounded-full border border-white/10 px-2 py-0.5 font-display text-[0.62rem] uppercase tracking-[0.16em] text-parchment/65">
             {sourceOf(spell) === "Films" ? "Film only" : "Game only"}
           </span>
         )}
@@ -142,7 +142,7 @@ export default function SpellCard({
       >
         {spell.incantation}
       </h3>
-      <p className="mt-1 font-display text-[0.75rem] uppercase tracking-[0.24em] text-parchment/45">
+      <p className="mt-1 font-display text-[0.75rem] uppercase tracking-[0.24em] text-parchment/70">
         {spell.effect}
       </p>
 
@@ -151,7 +151,7 @@ export default function SpellCard({
       </p>
 
       <span className="mt-6 flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 font-display text-[0.75rem] uppercase tracking-[0.28em] text-parchment/35 transition-all duration-500 group-hover:gap-3 group-hover:text-[color:var(--spell)]">
+        <span className="inline-flex items-center gap-2 font-display text-[0.75rem] uppercase tracking-[0.28em] text-parchment/60 transition-all duration-500 group-hover:gap-3 group-hover:text-[color:var(--spell)]">
           {best === undefined ? "Practise" : "Practise again"}
           <span
             aria-hidden

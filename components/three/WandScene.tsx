@@ -41,10 +41,14 @@ function useSpriteTexture() {
   }, []);
 }
 
-/** Screen-space units (normalized by half-height) → world units at z = 0. */
+/**
+ * Screen-space units → world units at z = 0. Must match the overlay's
+ * normalization exactly: half of the *smaller* viewport dimension, so a
+ * gesture spanning ±0.9 fits on screen at any aspect ratio.
+ */
 function useUnitScale() {
   const viewport = useThree((s) => s.viewport);
-  return viewport.height / 2;
+  return Math.min(viewport.width, viewport.height) / 2;
 }
 
 /* ------------------------------------------------------------------ */
