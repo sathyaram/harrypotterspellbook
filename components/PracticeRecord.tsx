@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clearRecord, summarise, type PracticeRecord } from "@/lib/scores";
 import { SPELLS } from "@/lib/spells";
 
@@ -47,6 +47,26 @@ export default function PracticeRecordPanel({
     }, WIPE_MS);
   }, []);
 
+  // The phone bar is fixed, so on load it would sit on top of the hero title.
+  // Hold it back until the hero has been scrolled past.
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      setPastHero(window.scrollY > window.innerHeight * 0.6);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
   if (rows.length === 0) return null;
 
   return (
@@ -55,7 +75,11 @@ export default function PracticeRecordPanel({
           Fixed, so it stays out of the page flow rather than pushing the index
           down, and it sits below the practice overlay's z-50 so opening a spell
           covers it. The ranked list is desktop-only — it needs the width. */}
-      <div className="fixed inset-x-0 top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-md sm:hidden">
+      <div
+        className={`fixed inset-x-0 top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-md transition-transform duration-500 sm:hidden ${
+          pastHero ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
         <dl className="mx-auto flex max-w-lg items-center justify-between gap-2 px-4 py-2">
           {[
             { label: "Practised", value: `${stats.practised}/${SPELLS.length}` },
