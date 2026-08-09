@@ -111,8 +111,12 @@ export default function PracticeOverlay({
     exitTimer.current = window.setTimeout(onClose, EXIT_MS);
   }, [onClose]);
 
+  // Assigned in an effect, not during render: mutating a ref while rendering
+  // is a React rule violation and can tear under concurrent rendering.
   const requestCloseRef = useRef(requestClose);
-  requestCloseRef.current = requestClose;
+  useEffect(() => {
+    requestCloseRef.current = requestClose;
+  }, [requestClose]);
 
   useEffect(() => {
     return () => {
@@ -329,7 +333,7 @@ export default function PracticeOverlay({
         <div className="flex items-start justify-between gap-6">
           <div className="max-w-sm">
             <span
-              className="inline-block rounded-full border px-2.5 py-1 font-display text-[0.55rem] uppercase tracking-[0.2em]"
+              className="inline-block rounded-full border px-2.5 py-1 font-display text-[0.68rem] uppercase tracking-[0.2em]"
               style={{
                 color: spell.color,
                 borderColor: `color-mix(in srgb, ${spell.color} 40%, transparent)`,
@@ -343,10 +347,10 @@ export default function PracticeOverlay({
             >
               {spell.incantation}
             </h2>
-            <p className="mt-2 font-display text-[0.62rem] uppercase tracking-[0.24em] text-parchment/45">
+            <p className="mt-2 font-display text-[0.75rem] uppercase tracking-[0.24em] text-parchment/45">
               {spell.effect}
             </p>
-            <p className="mt-4 hidden max-w-xs text-sm leading-relaxed text-parchment/60 sm:block">
+            <p className="mt-4 hidden max-w-xs text-base leading-relaxed text-parchment/60 sm:block">
               {spell.description}
             </p>
           </div>
@@ -355,7 +359,7 @@ export default function PracticeOverlay({
             ref={closeButton}
             type="button"
             onClick={requestClose}
-            className="tap pointer-events-auto rounded-full border border-white/15 px-5 py-2 font-display text-[0.6rem] uppercase tracking-[0.24em] text-parchment/60 hover:border-gold/60 hover:text-gold-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+            className="tap pointer-events-auto rounded-full border border-white/15 px-5 py-2 font-display text-[0.72rem] uppercase tracking-[0.24em] text-parchment/60 hover:border-gold/60 hover:text-gold-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
           >
             Close · Esc
           </button>
@@ -374,16 +378,16 @@ export default function PracticeOverlay({
               >
                 {result.grade}
               </p>
-              <p className="mt-3 font-display text-xs uppercase tracking-[0.35em] text-parchment/45">
+              <p className="mt-3 font-display text-sm uppercase tracking-[0.35em] text-parchment/45">
                 {Math.round(result.score * 100)}% accuracy
               </p>
-              <p className="mt-4 max-w-sm text-sm italic text-parchment/60">
+              <p className="mt-4 max-w-sm text-base italic text-parchment/60">
                 {result.note}
               </p>
               <button
                 type="button"
                 onClick={reset}
-                className="tap pointer-events-auto mt-7 rounded-full border border-gold/35 bg-gold/5 px-6 py-2.5 font-display text-[0.6rem] uppercase tracking-[0.28em] text-gold-soft hover:border-gold/80 hover:bg-gold/10"
+                className="tap pointer-events-auto mt-7 rounded-full border border-gold/35 bg-gold/5 px-6 py-2.5 font-display text-[0.72rem] uppercase tracking-[0.28em] text-gold-soft hover:border-gold/80 hover:bg-gold/10"
               >
                 Cast again
               </button>
@@ -410,17 +414,17 @@ export default function PracticeOverlay({
               />
             </svg>
             <div>
-              <p className="font-display text-[0.58rem] uppercase tracking-[0.24em] text-parchment/40">
+              <p className="font-display text-[0.7rem] uppercase tracking-[0.24em] text-parchment/40">
                 Wand movement
               </p>
-              <p className="mt-1 font-display text-sm text-parchment/85">
+              <p className="mt-1 font-display text-base text-parchment/85">
                 {GESTURE_LABELS[spell.gesture] ?? spell.gesture}
               </p>
             </div>
           </div>
 
           {!hasDrawn && (
-            <p className="animate-flicker max-w-[17rem] text-right text-sm italic leading-relaxed text-parchment/50">
+            <p className="animate-flicker max-w-[17rem] text-right text-base italic leading-relaxed text-parchment/50">
               Trace the glowing path in one unbroken movement — either press and
               drag, or click once to begin and click again to finish.
             </p>

@@ -68,7 +68,7 @@ export default function SpellGrid() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search the index…"
             aria-label="Search spells"
-            className="w-full rounded-full border border-gold/20 bg-white/[0.03] px-6 py-3 text-center font-body text-parchment/85 placeholder:text-parchment/30 transition-all duration-500 focus:border-gold/60 focus:bg-white/[0.06] focus:outline-none focus:shadow-[0_0_50px_-14px_rgba(212,175,55,0.7)]"
+            className="w-full rounded-full border border-gold/20 bg-white/[0.03] px-6 py-3 text-center font-body text-parchment/85 placeholder:text-parchment/30 transition-all duration-500 focus:border-gold/60 focus:bg-white/[0.06] focus:outline-none focus:shadow-[0_0_50px_-14px_rgba(192,152,60,0.7)]"
           />
         </div>
 
@@ -87,9 +87,9 @@ export default function SpellGrid() {
                 type="button"
                 onClick={() => setSource(s)}
                 aria-pressed={on}
-                className={`tap rounded-full border px-4 py-1.5 font-display text-[0.6rem] uppercase tracking-[0.2em] ${
+                className={`tap rounded-full border px-4 py-1.5 font-display text-[0.72rem] uppercase tracking-[0.2em] ${
                   on
-                    ? "border-gold/70 bg-gold/15 text-gold-soft shadow-[0_0_30px_-12px_rgba(212,175,55,0.9)]"
+                    ? "border-gold/70 bg-gold/15 text-gold-soft shadow-[0_0_30px_-12px_rgba(192,152,60,0.9)]"
                     : "border-white/10 text-parchment/45 hover:border-gold/30 hover:text-parchment/80"
                 }`}
               >
@@ -109,9 +109,9 @@ export default function SpellGrid() {
                 type="button"
                 onClick={() => setType(t)}
                 aria-pressed={on}
-                className={`tap rounded-full border px-4 py-1.5 font-display text-[0.6rem] uppercase tracking-[0.2em] ${
+                className={`tap rounded-full border px-4 py-1.5 font-display text-[0.72rem] uppercase tracking-[0.2em] ${
                   on
-                    ? "border-gold/70 bg-gold/15 text-gold-soft shadow-[0_0_30px_-12px_rgba(212,175,55,0.9)]"
+                    ? "border-gold/70 bg-gold/15 text-gold-soft shadow-[0_0_30px_-12px_rgba(192,152,60,0.9)]"
                     : "border-white/10 text-parchment/45 hover:border-gold/30 hover:text-parchment/80"
                 }`}
               >
@@ -123,7 +123,7 @@ export default function SpellGrid() {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="py-24 text-center font-body text-lg italic text-parchment/40">
+        <p className="py-24 text-center font-body text-xl italic text-parchment/40">
           No such spell in this edition. Try another name.
         </p>
       ) : (

@@ -5,8 +5,11 @@
   --color-ink-2: #0a0c18;
   --color-parchment: #efe3c8;
   --color-parchment-dim: #c9bb9c;
-  --color-gold: #d4af37;
-  --color-gold-soft: #e8cf8b;
+  /* Burnished rather than bright: lower chroma, shifted toward bronze, so it
+     reads as struck metal instead of highlighter yellow. */
+  --color-gold: #c0983c;
+  --color-gold-soft: #dcc287;
+  --color-gold-deep: #6d5117;
   --color-ember: #ff9d4d;
 
   --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
@@ -294,13 +297,19 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Burnished gold: a muted top edge, one narrow specular band rather than a
+   broad cream wash, a rich core, and a deep bronze falloff. The old version
+   ran from near-white to lemon, which read as plastic. */
 .gold-text {
   background: linear-gradient(
-    180deg,
-    #fff6d8 0%,
-    var(--color-gold-soft) 38%,
-    var(--color-gold) 62%,
-    #8a6b1d 100%
+    177deg,
+    #a8853a 0%,
+    #d9bf7d 16%,
+    #e7d29a 27%,
+    #c39a2e 46%,
+    #9a7724 70%,
+    #7b5c1a 87%,
+    #5c4312 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -311,7 +320,7 @@ body {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(212, 175, 55, 0.55),
+    rgba(192, 152, 60, 0.6),
     transparent
   );
 }
@@ -448,7 +457,7 @@ body {
 }
 
 ::selection {
-  background: rgba(212, 175, 55, 0.35);
+  background: rgba(192,152,60, 0.35);
   color: #fff;
 }
 

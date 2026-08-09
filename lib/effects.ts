@@ -240,6 +240,23 @@ const EFFECT_BY_SPELL: Record<string, EffectKind> = {
   incarcerous: "nature",
 };
 
+/**
+ * Deterministic PRNG (mulberry32). Particle layouts are built inside useMemo,
+ * and useMemo is a performance hint rather than a guarantee — React may discard
+ * and recompute it. With Math.random that would silently rearrange every
+ * particle mid-effect. Seeding from the cast counter keeps each cast pure and
+ * reproducible while still looking different from the last one.
+ */
+export function makeRandom(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export function effectFor(spellId: string): EffectKind {
   return EFFECT_BY_SPELL[spellId] ?? "swirl";
 }

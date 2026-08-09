@@ -66,7 +66,7 @@ export default function PracticeRecordPanel({
             type="button"
             onClick={obliviate}
             disabled={wiping}
-            className="tap rounded-full border border-white/10 px-4 py-1.5 font-display text-[0.58rem] uppercase tracking-[0.2em] text-parchment/40 hover:border-gold/40 hover:text-parchment/80"
+            className="tap rounded-full border border-white/10 px-4 py-1.5 font-display text-[0.7rem] uppercase tracking-[0.2em] text-parchment/40 hover:border-gold/40 hover:text-parchment/80"
           >
             Obliviate
           </button>
@@ -83,7 +83,7 @@ export default function PracticeRecordPanel({
             { label: "Average", value: `${Math.round(stats.average * 100)}%` },
           ].map((s) => (
             <div key={s.label}>
-              <dt className="font-display text-[0.55rem] uppercase tracking-[0.22em] text-parchment/35">
+              <dt className="font-display text-[0.68rem] uppercase tracking-[0.22em] text-parchment/35">
                 {s.label}
               </dt>
               <dd className="mt-1 font-display text-2xl text-gold-soft">
@@ -99,7 +99,7 @@ export default function PracticeRecordPanel({
               key={row.spell.id}
               className="flex items-center gap-4 rounded-lg px-3 py-2.5 transition-colors duration-300 hover:bg-white/[0.03]"
             >
-              <span className="w-6 shrink-0 text-right font-display text-xs text-parchment/25">
+              <span className="w-6 shrink-0 text-right font-display text-sm text-parchment/25">
                 {i + 1}
               </span>
 
@@ -113,10 +113,10 @@ export default function PracticeRecordPanel({
               />
 
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-display text-sm text-parchment/85">
+                <span className="block truncate font-display text-base text-parchment/85">
                   {row.spell.incantation}
                 </span>
-                <span className="block text-[0.72rem] text-parchment/35">
+                <span className="block text-[0.85rem] text-parchment/35">
                   {row.grade} · {row.attempts}{" "}
                   {row.attempts === 1 ? "attempt" : "attempts"}
                 </span>
@@ -136,7 +136,7 @@ export default function PracticeRecordPanel({
                 />
               </span>
 
-              <span className="w-12 shrink-0 text-right font-display text-sm text-gold-soft">
+              <span className="w-12 shrink-0 text-right font-display text-base text-gold-soft">
                 {Math.round(row.best * 100)}%
               </span>
             </li>

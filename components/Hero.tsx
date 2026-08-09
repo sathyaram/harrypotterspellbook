@@ -76,12 +76,12 @@ export default function Hero({ count }: { count: number }) {
         className="pointer-events-none absolute left-1/2 top-[18%] h-[560px] w-[560px] -translate-x-1/2 rounded-full opacity-70 blur-3xl"
         style={{
           background:
-            "radial-gradient(circle, rgba(212,175,55,0.22) 0%, rgba(120,80,200,0.16) 40%, transparent 70%)",
+            "radial-gradient(circle, rgba(192,152,60,0.22) 0%, rgba(120,80,200,0.16) 40%, transparent 70%)",
         }}
       />
 
       <div ref={inner} className="flex flex-col items-center will-change-transform">
-        <p className="animate-rise font-display text-[0.7rem] uppercase tracking-[0.55em] text-gold/70 sm:text-xs">
+        <p className="animate-rise font-display text-[0.82rem] uppercase tracking-[0.55em] text-gold/70 sm:text-sm">
           Grade One · Standard Book of Spells
         </p>
 
@@ -102,7 +102,7 @@ export default function Hero({ count }: { count: number }) {
 
         <div aria-hidden className="rule-gold mt-10 h-px w-56 sm:w-80" />
 
-        <p className="animate-rise mt-8 max-w-xl text-base leading-relaxed text-parchment/65 sm:text-lg [animation-delay:1.4s]">
+        <p className="animate-rise mt-8 max-w-xl text-lg leading-relaxed text-parchment/65 sm:text-xl [animation-delay:1.4s]">
           {count} spells, each with its incantation, its colour and the movement
           of the wand that carries it. Choose one, and practise the movement
           yourself — the wand will know whether you meant it.
@@ -110,7 +110,7 @@ export default function Hero({ count }: { count: number }) {
 
         <a
           href="#spells"
-          className="tap group animate-rise mt-12 inline-flex items-center gap-3 rounded-full border border-gold/30 bg-gold/5 px-7 py-3 font-display text-xs uppercase tracking-[0.3em] text-gold-soft [animation-delay:1.7s] hover:border-gold/70 hover:bg-gold/10 hover:shadow-[0_0_40px_-8px_rgba(212,175,55,0.6)]"
+          className="tap group animate-rise mt-12 inline-flex items-center gap-3 rounded-full border border-gold/30 bg-gold/5 px-7 py-3 font-display text-sm uppercase tracking-[0.3em] text-gold-soft [animation-delay:1.7s] hover:border-gold/70 hover:bg-gold/10 hover:shadow-[0_0_40px_-8px_rgba(192,152,60,0.6)]"
         >
           Open the book
           <span className="transition-transform duration-500 group-hover:translate-y-0.5">

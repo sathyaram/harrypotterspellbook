@@ -25,12 +25,9 @@ export default function Reveal({
     const el = ref.current;
     if (!el) return;
 
-    // Anyone who has asked for less motion just gets the content.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(true);
-      return;
-    }
-
+    // No reduced-motion branch needed: the global prefers-reduced-motion rule
+    // already collapses .reveal's transition to ~0ms, so those visitors get the
+    // content instantly through the same code path.
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
   EFFECT_PRESETS,
+  makeRandom,
   type EffectKind,
   type EffectPreset,
 } from "@/lib/effects";
@@ -104,16 +105,20 @@ const FRAG = /* glsl */ `
 function ParticleField({
   preset,
   color,
+  seed,
   startRadius = 0,
 }: {
   preset: EffectPreset;
   color: THREE.Color;
+  /** Varies the layout per cast while keeping the memo pure. */
+  seed: number;
   startRadius?: number;
 }) {
   const material = useRef<THREE.ShaderMaterial>(null);
   const elapsed = useRef(0);
 
   const { geometry, uniforms } = useMemo(() => {
+    const rand = makeRandom(seed * 9973 + preset.count);
     const count = preset.count;
     const positions = new Float32Array(count * 3);
     const dirs = new Float32Array(count * 3);
@@ -122,8 +127,8 @@ function ParticleField({
 
     for (let i = 0; i < count; i++) {
       // Uniform point on a sphere, then squashed toward +Y by `spread`.
-      const theta = Math.random() * Math.PI * 2;
-      const z = Math.random() * 2 - 1;
+      const theta = rand() * Math.PI * 2;
+      const z = rand() * 2 - 1;
       const r = Math.sqrt(1 - z * z);
       const dir = new THREE.Vector3(r * Math.cos(theta), r * Math.sin(theta), z);
 
@@ -131,14 +136,14 @@ function ParticleField({
       dir.y = THREE.MathUtils.lerp(Math.abs(dir.y) + 0.6, dir.y, preset.spread);
       dir.x *= preset.spread * 0.9 + 0.1;
       dir.z *= preset.spread * 0.9 + 0.1;
-      dir.normalize().multiplyScalar(0.6 + Math.random() * 0.7);
+      dir.normalize().multiplyScalar(0.6 + rand() * 0.7);
 
       dirs[i * 3] = dir.x;
       dirs[i * 3 + 1] = dir.y;
       dirs[i * 3 + 2] = dir.z;
-      seeds[i] = Math.random();
+      seeds[i] = rand();
       // Stagger births so the effect blooms rather than appearing all at once.
-      delays[i] = Math.random() * 0.35;
+      delays[i] = rand() * 0.35;
     }
 
     const geo = new THREE.BufferGeometry();
@@ -162,7 +167,7 @@ function ParticleField({
         uOpacity: { value: 1 },
       },
     };
-  }, [preset, color, startRadius]);
+  }, [preset, color, seed, startRadius]);
 
   useFrame((_, delta) => {
     elapsed.current += delta;
@@ -382,6 +387,7 @@ export default function SpellEffect({
   color,
   origin,
   direction,
+  seed,
 }: {
   kind: EffectKind;
   color: string;
@@ -389,6 +395,8 @@ export default function SpellEffect({
   origin: [number, number];
   /** Direction of the final stroke segment — the spell fires where you flicked. */
   direction: [number, number];
+  /** Cast counter, so successive casts scatter differently. */
+  seed: number;
 }) {
   const preset = EFFECT_PRESETS[kind];
   const threeColor = useMemo(() => new THREE.Color(color), [color]);
@@ -402,6 +410,7 @@ export default function SpellEffect({
       <ParticleField
         preset={preset}
         color={threeColor}
+        seed={seed}
         startRadius={kind === "vanish" ? 2.4 : 0}
       />
       <Shockwave color={threeColor} />

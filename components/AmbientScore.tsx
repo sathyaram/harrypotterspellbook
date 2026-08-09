@@ -199,7 +199,7 @@ export default function AmbientScore() {
         onClick={toggle}
         aria-pressed={playing}
         aria-label={playing ? "Silence the score" : "Play the score"}
-        className="tap group fixed bottom-6 right-6 z-40 flex items-center gap-3 rounded-full border border-gold/25 bg-ink/80 px-4 py-2.5 backdrop-blur-md hover:border-gold/70 hover:shadow-[0_0_40px_-10px_rgba(212,175,55,0.8)]"
+        className="tap group fixed bottom-6 right-6 z-40 flex items-center gap-3 rounded-full border border-gold/25 bg-ink/80 px-4 py-2.5 backdrop-blur-md hover:border-gold/70 hover:shadow-[0_0_40px_-10px_rgba(192,152,60,0.8)]"
       >
         <span aria-hidden className="flex h-4 items-end gap-[3px]">
           {[0, 1, 2, 3].map((i) => (
@@ -219,12 +219,12 @@ export default function AmbientScore() {
         </span>
 
         <span className="flex flex-col items-start leading-tight">
-          <span className="font-display text-[0.62rem] uppercase tracking-[0.24em] text-gold-soft/85">
+          <span className="font-display text-[0.75rem] uppercase tracking-[0.24em] text-gold-soft/85">
             {playing ? "Silencio" : "Sonorus"}
           </span>
           {/* Only claim to be playing something once we actually are. */}
           {ready && (
-            <span className="max-w-[10rem] truncate text-[0.68rem] text-parchment/40">
+            <span className="max-w-[10rem] truncate text-[0.8rem] text-parchment/40">
               {playing ? cue.title : "Paused"}
             </span>
           )}

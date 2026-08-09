@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Line, Trail } from "@react-three/drei";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { GESTURES, type Point } from "@/lib/gestures";
-import type { EffectKind } from "@/lib/effects";
+import { makeRandom, type EffectKind } from "@/lib/effects";
 import SpellEffect from "./SpellEffect";
 
 export type PointerState = { x: number; y: number; down: boolean };
@@ -157,7 +157,10 @@ function Wand({
 
 function GuidePath({ gesture, color }: { gesture: string; color: string }) {
   const scale = useUnitScale();
-  const ref = useRef<any>(null);
+  // drei's Line forwards its ref to a Line2; we only reach for the dashed
+  // material's offset. Deriving the type from the component keeps it honest
+  // rather than asserting a hand-written shape.
+  const ref = useRef<React.ComponentRef<typeof Line>>(null);
 
   const points = useMemo(() => {
     const pts = GESTURES[gesture] ?? [];
@@ -235,6 +238,7 @@ function EffectLayer({
       color={color}
       origin={[effect.origin[0] * scale, effect.origin[1] * scale]}
       direction={effect.direction}
+      seed={effect.trigger}
     />
   );
 }
@@ -248,11 +252,13 @@ function Dust({ color }: { color: string }) {
   const sprite = useSpriteTexture();
 
   const positions = useMemo(() => {
+    // Fixed seed: the ambient dust never needs to differ between mounts.
+    const rand = makeRandom(0x5eed);
     const arr = new Float32Array(DUST_COUNT * 3);
     for (let i = 0; i < DUST_COUNT; i++) {
-      arr[i * 3] = (Math.random() - 0.5) * 14;
-      arr[i * 3 + 1] = (Math.random() - 0.5) * 9;
-      arr[i * 3 + 2] = -1 - Math.random() * 4;
+      arr[i * 3] = (rand() - 0.5) * 14;
+      arr[i * 3 + 1] = (rand() - 0.5) * 9;
+      arr[i * 3 + 2] = -1 - rand() * 4;
     }
     return arr;
   }, []);
