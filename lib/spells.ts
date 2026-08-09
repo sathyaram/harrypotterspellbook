@@ -1060,7 +1060,6 @@ export const GESTURE_LABELS: Record<string, string> = {
   arc: "Sweeping arc",
   ess: "Serpentine S",
   helix: "Tight helix",
-  pigtail: "Draw and curl",
   star: "Five-pointed star",
   crescent: "Crescent sweep",
   slashDown: "Downward slash",

@@ -17,7 +17,8 @@ type Mote = {
   r: number;
   vy: number;
   vx: number;
-  hue: number;
+  /** Which pre-baked ember sprite this one blits. */
+  sprite: number;
   life: number;
   /** Per-ember flicker speed, so they don't all pulse together. */
   flicker: number;
@@ -54,8 +55,37 @@ export default function NightSky() {
     let shooters: Shooter[] = [];
     let raf = 0;
 
+    /**
+     * Ember glows, baked once into small offscreen canvases and then blitted.
+     * Building a CanvasGradient per ember per frame was the single most
+     * expensive thing on the page: ~140 gradient objects allocated and
+     * rasterised every frame, purely to draw the same handful of shapes.
+     */
+    const emberSprites: HTMLCanvasElement[] = [];
+    const SPRITE_PX = 48;
+    const HUE_BUCKETS = 5;
+    for (let i = 0; i < HUE_BUCKETS; i++) {
+      const hue = 18 + (30 * i) / (HUE_BUCKETS - 1);
+      const s = document.createElement("canvas");
+      s.width = s.height = SPRITE_PX;
+      const sc = s.getContext("2d")!;
+      const g = sc.createRadialGradient(
+        SPRITE_PX / 2, SPRITE_PX / 2, 0,
+        SPRITE_PX / 2, SPRITE_PX / 2, SPRITE_PX / 2,
+      );
+      g.addColorStop(0, `hsla(${hue + 14}, 100%, 82%, 1)`);
+      g.addColorStop(0.16, `hsla(${hue}, 96%, 70%, 0.55)`);
+      g.addColorStop(0.45, `hsla(${hue - 8}, 95%, 55%, 0.16)`);
+      g.addColorStop(1, `hsla(${hue - 12}, 90%, 45%, 0)`);
+      sc.fillStyle = g;
+      sc.fillRect(0, 0, SPRITE_PX, SPRITE_PX);
+      emberSprites.push(s);
+    }
+
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // 1.5 is plenty for a diffuse star field; 2 doubles the fill cost for
+      // detail nobody can resolve on dots this small.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.floor(width * dpr);
@@ -81,7 +111,7 @@ export default function NightSky() {
         r: Math.random() * 2 + 0.7,
         vy: -(Math.random() * 0.34 + 0.07),
         vx: (Math.random() - 0.5) * 0.18,
-        hue: 18 + Math.random() * 30, // deep orange through to gold
+        sprite: Math.floor(Math.random() * HUE_BUCKETS),
         life: Math.random(),
         flicker: Math.random() * 3 + 1.5,
       }));
@@ -94,15 +124,16 @@ export default function NightSky() {
 
       const time = t / 1000;
 
+      // fillRect rather than arc+fill: at these radii the shape is a pixel or
+      // two either way, and a rect skips path construction entirely.
+      ctx.fillStyle = "#ffffff";
       for (const s of stars) {
         const twinkle = reduced
           ? s.base + 0.25
           : s.base + Math.sin(time * s.speed + s.phase) * 0.35;
-        ctx.globalAlpha = Math.max(0.04, Math.min(1, twinkle));
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = twinkle < 0.04 ? 0.04 : twinkle > 1 ? 1 : twinkle;
+        const d = s.r * 2;
+        ctx.fillRect(s.x - s.r, s.y - s.r, d, d);
       }
 
       // Embers burn brighter as they climb, then gutter out near the top.
@@ -118,23 +149,12 @@ export default function NightSky() {
         }
         const flicker = 0.55 + Math.sin(time * m.flicker + m.life * 12) * 0.35;
         const fade = Math.min(1, m.y / height + 0.15); // dimmer the higher it gets
-        const alpha = flicker * fade;
 
-        const glow = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 7);
-        glow.addColorStop(0, `hsla(${m.hue}, 96%, 70%, ${0.5 * alpha})`);
-        glow.addColorStop(0.4, `hsla(${m.hue - 8}, 95%, 55%, ${0.18 * alpha})`);
-        glow.addColorStop(1, `hsla(${m.hue - 12}, 90%, 45%, 0)`);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r * 7, 0, Math.PI * 2);
-        ctx.fill();
-
-        // The hot core.
-        ctx.fillStyle = `hsla(${m.hue + 14}, 100%, 82%, ${0.85 * alpha})`;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r * 0.5, 0, Math.PI * 2);
-        ctx.fill();
+        // One blit of a pre-baked sprite, instead of building and rasterising
+        // a gradient. The core is already painted into the sprite.
+        ctx.globalAlpha = Math.max(0, flicker * fade);
+        const size = m.r * 14;
+        ctx.drawImage(emberSprites[m.sprite], m.x - size / 2, m.y - size / 2, size, size);
       }
 
       // Every so often, something crosses the sky.
@@ -180,11 +200,36 @@ export default function NightSky() {
 
     resize();
     raf = requestAnimationFrame(draw);
-    window.addEventListener("resize", resize);
+
+    // Resize reallocates every star and ember, so don't do it on every one of
+    // the dozens of events a single window drag emits.
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(resize, 150);
+    };
+
+    // The practice overlay covers this canvas with an opaque backdrop. Carrying
+    // on drawing underneath it is pure waste, and it competes with the WebGL
+    // scene for exactly the frames that matter most.
+    const onOverlay = (e: Event) => {
+      const open = (e as CustomEvent<{ open: boolean }>).detail?.open;
+      if (open) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!raf) {
+        raf = requestAnimationFrame(draw);
+      }
+    };
+
+    window.addEventListener("resize", onResize);
+    window.addEventListener("grimoire:overlay", onOverlay);
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
+      window.clearTimeout(resizeTimer);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("grimoire:overlay", onOverlay);
     };
   }, []);
 

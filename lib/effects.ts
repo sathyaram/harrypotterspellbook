@@ -261,5 +261,3 @@ export function effectFor(spellId: string): EffectKind {
   return EFFECT_BY_SPELL[spellId] ?? "swirl";
 }
 
-/** Spells with a purpose-built effect rather than the generic fallback. */
-export const DEPICTED_SPELL_COUNT = Object.keys(EFFECT_BY_SPELL).length;

@@ -13,10 +13,8 @@ const WIPE_MS = 460;
 
 export default function PracticeRecordPanel({
   record,
-  onChange,
 }: {
   record: PracticeRecord;
-  onChange: (next: PracticeRecord) => void;
 }) {
   const rows = useMemo(() => {
     return Object.entries(record)
@@ -38,16 +36,16 @@ export default function PracticeRecordPanel({
     if (wipeTimer.current !== null) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      onChange(clearRecord());
+      clearRecord();
       return;
     }
     setWiping(true);
     wipeTimer.current = window.setTimeout(() => {
-      onChange(clearRecord());
+      clearRecord();
       wipeTimer.current = null;
       setWiping(false);
     }, WIPE_MS);
-  }, [onChange]);
+  }, []);
 
   if (rows.length === 0) return null;
 

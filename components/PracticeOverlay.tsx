@@ -70,12 +70,9 @@ function grade(score: number): Result {
 export default function PracticeOverlay({
   spell,
   onClose,
-  onScored,
 }: {
   spell: Spell;
   onClose: () => void;
-  /** Fired after every attempt so the index can refresh its practice record. */
-  onScored?: () => void;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -144,6 +141,13 @@ export default function PracticeOverlay({
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
+    // Let the background canvas stand down — it's fully covered while we're up.
+    const announce = (open: boolean) =>
+      window.dispatchEvent(
+        new CustomEvent("grimoire:overlay", { detail: { open } }),
+      );
+    announce(true);
+
     const focusable = () =>
       Array.from(
         dialog.current?.querySelectorAll<HTMLElement>(
@@ -178,6 +182,7 @@ export default function PracticeOverlay({
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
+      announce(false);
       opener?.focus?.();
     };
   }, [onClose]);
@@ -212,7 +217,6 @@ export default function PracticeOverlay({
     const outcome = grade(score);
     setResult(outcome);
     recordAttempt(spell.id, score, outcome.grade);
-    onScored?.();
 
     if (outcome.passed) {
       // Fire the effect from where the stroke finished, thrown along the
@@ -228,7 +232,7 @@ export default function PracticeOverlay({
       // Let the effect take over from the drawn line.
       window.setTimeout(() => setStroke([]), 260);
     }
-  }, [onScored, spell.gesture, spell.id]);
+  }, [spell.gesture, spell.id]);
 
   // Two ways in, because holding a trackpad button down while tracing a shape
   // is genuinely awkward: press-and-drag like a mouse, OR click once to begin,

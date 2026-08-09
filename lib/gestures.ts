@@ -159,12 +159,6 @@ export const GESTURES: Record<string, Point[]> = {
     y: Math.sin(t * TAU * 2.5) * 0.45,
   }), 80),
 
-  pigtail: fromCurve((t) => {
-    // Straight run that curls into a tight loop at the end.
-    if (t < 0.5) return { x: -0.9 + t * 1.6, y: 0.35 };
-    const a = ((t - 0.5) / 0.5) * TAU;
-    return { x: -0.1 + Math.sin(a) * 0.45 + 0.45, y: 0.35 - 0.45 + Math.cos(a) * 0.45 };
-  }, 80),
 
   star: fromCurve((t) => {
     // Five-pointed star drawn in one stroke.

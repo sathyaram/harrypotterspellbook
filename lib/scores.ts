@@ -19,6 +19,49 @@ export type SpellRecord = {
 
 export type PracticeRecord = Record<string, SpellRecord>;
 
+/* ------------------------------------------------------------------ */
+/* External store                                                      */
+/*                                                                     */
+/* Exposed via useSyncExternalStore rather than read into state in an  */
+/* effect. That avoids the mount-time cascade, gives a correct empty   */
+/* snapshot during SSR, and means nothing has to thread refresh        */
+/* callbacks down through the tree — writers invalidate, readers       */
+/* re-render.                                                          */
+/* ------------------------------------------------------------------ */
+
+const EMPTY: PracticeRecord = Object.freeze({});
+const listeners = new Set<() => void>();
+/** Cached so getSnapshot is reference-stable; a fresh object every call
+ *  would send useSyncExternalStore into an infinite render loop. */
+let cache: PracticeRecord | null = null;
+
+function invalidate() {
+  cache = null;
+  for (const l of listeners) l();
+}
+
+export function subscribeToRecord(onChange: () => void): () => void {
+  listeners.add(onChange);
+  // Another tab practising should update this one too.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEY || e.key === null) invalidate();
+  };
+  if (listeners.size === 1) window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+export function getRecordSnapshot(): PracticeRecord {
+  return (cache ??= loadRecord());
+}
+
+/** No localStorage on the server; render as though nothing was practised. */
+export function getRecordServerSnapshot(): PracticeRecord {
+  return EMPTY;
+}
+
 export function loadRecord(): PracticeRecord {
   if (typeof window === "undefined") return {};
   try {
@@ -60,6 +103,8 @@ export function recordAttempt(
   } catch {
     /* storage full or blocked — the in-memory copy is still correct */
   }
+  cache = updated;
+  for (const l of listeners) l();
   return updated;
 }
 
@@ -69,7 +114,8 @@ export function clearRecord(): PracticeRecord {
   } catch {
     /* nothing to do */
   }
-  return {};
+  invalidate();
+  return EMPTY;
 }
 
 /** Overall standing across everything attempted so far. */

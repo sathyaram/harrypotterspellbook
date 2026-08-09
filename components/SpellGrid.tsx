@@ -1,8 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { loadRecord, type PracticeRecord } from "@/lib/scores";
+import {
+  getRecordServerSnapshot,
+  getRecordSnapshot,
+  subscribeToRecord,
+} from "@/lib/scores";
 import PracticeRecordPanel from "./PracticeRecord";
 import Reveal from "./Reveal";
 import SpellCard from "./SpellCard";
@@ -27,13 +31,13 @@ export default function SpellGrid() {
   const [type, setType] = useState<SpellType | "All">("All");
   const [source, setSource] = useState<SpellSource | "All">("All");
   const [active, setActive] = useState<Spell | null>(null);
-  const [record, setRecord] = useState<PracticeRecord>({});
-
-  // localStorage isn't available during the server render, so read it once the
-  // component is on the client.
-  useEffect(() => setRecord(loadRecord()), []);
-
-  const refreshRecord = useCallback(() => setRecord(loadRecord()), []);
+  // Subscribed rather than copied into state: no mount-time cascade, a correct
+  // empty snapshot during SSR, and writers anywhere re-render this for free.
+  const record = useSyncExternalStore(
+    subscribeToRecord,
+    getRecordSnapshot,
+    getRecordServerSnapshot,
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -51,7 +55,7 @@ export default function SpellGrid() {
 
   return (
     <section id="spells" className="relative mx-auto max-w-7xl px-6 pb-32">
-      <PracticeRecordPanel record={record} onChange={setRecord} />
+      <PracticeRecordPanel record={record} />
 
       <Reveal className="mb-14 flex flex-col items-center text-center">
         <h2 className="gold-text font-display text-3xl font-bold tracking-tight sm:text-4xl">
@@ -156,11 +160,7 @@ export default function SpellGrid() {
       )}
 
       {active && (
-        <PracticeOverlay
-          spell={active}
-          onClose={() => setActive(null)}
-          onScored={refreshRecord}
-        />
+        <PracticeOverlay spell={active} onClose={() => setActive(null)} />
       )}
     </section>
   );

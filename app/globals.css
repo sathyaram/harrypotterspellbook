@@ -287,10 +287,15 @@ body {
 }
 
 /* Fine parchment-grain noise laid over everything. */
+/* Fixed, not absolute. Absolute made this span the full ~10,000px document,
+   and mix-blend-mode forces the browser to composite everything underneath the
+   blended layer. Pinning it to the viewport blends one screen instead of the
+   whole page, and since it's repeating noise it looks identical. */
 .grain::after {
   content: "";
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 20;
   pointer-events: none;
   opacity: 0.045;
   mix-blend-mode: overlay;
