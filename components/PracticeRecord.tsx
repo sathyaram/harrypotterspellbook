@@ -38,7 +38,7 @@ export default function PracticeRecordPanel({
    * so the whole index below snapped upward.
    */
   const [wiping, setWiping] = useState(false);
-  const [collapsing, setCollapsing] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
@@ -49,22 +49,39 @@ export default function PracticeRecordPanel({
   const obliviate = useCallback(() => {
     if (timers.current.length) return; // already going
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const el = panel.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       clearRecord();
       return;
     }
 
     setWiping(true);
+
+    // Pin the current height so there is something concrete to animate from.
+    // `auto` cannot be interpolated, so without this the element would jump
+    // straight to 0 no matter what transition is declared.
+    el.style.height = `${el.scrollHeight}px`;
+    el.style.overflow = "hidden";
+
+    // Force a synchronous reflow so the pinned height is committed as the
+    // transition's start value. Reading offsetHeight is what does it.
+    //
+    // Deliberately not requestAnimationFrame: rAF does not fire in a
+    // backgrounded or hidden tab, which would leave the panel pinned open
+    // until the timer below cleared it. A forced reflow always happens.
+    void el.offsetHeight;
+
+    el.style.transition = `height ${COLLAPSE_MS}ms cubic-bezier(0.4, 0, 0.2, 1), opacity ${COLLAPSE_MS}ms ease, margin-bottom ${COLLAPSE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+    el.style.height = "0px";
+    el.style.opacity = "0";
+    el.style.marginBottom = "0px";
+
     timers.current.push(
-      // Start closing the gap slightly before the fade finishes, so the two
-      // read as one movement rather than two steps.
-      window.setTimeout(() => setCollapsing(true), WIPE_MS * 0.8),
       window.setTimeout(() => {
         clearRecord();
         timers.current = [];
         setWiping(false);
-        setCollapsing(false);
-      }, WIPE_MS * 0.8 + COLLAPSE_MS),
+      }, COLLAPSE_MS + 40),
     );
   }, []);
 
@@ -119,9 +136,10 @@ export default function PracticeRecordPanel({
       </div>
 
       <section className="mx-auto hidden max-w-3xl sm:block">
-        <div className={`collapsible ${collapsing ? "is-collapsed" : ""}`}>
-        <div>
-        <div className="mb-20 rounded-2xl border border-gold/15 bg-white/[0.02] p-7">
+        <div
+          ref={panel}
+          className="mb-20 rounded-2xl border border-gold/15 bg-white/[0.02] p-7"
+        >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h3 className="gold-text font-display text-2xl">Your Practice Record</h3>
@@ -210,8 +228,6 @@ export default function PracticeRecordPanel({
             </li>
           ))}
         </ol>
-        </div>
-        </div>
         </div>
       </section>
     </>
