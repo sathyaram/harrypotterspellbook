@@ -42,7 +42,7 @@ function grade(score: number): Result {
     return {
       score,
       grade: "Acceptable",
-      note: "It worked — though the movement wandered near the end.",
+      note: "It worked, though the movement wandered near the end.",
       passed: true,
     };
   if (score >= 0.45)
@@ -433,7 +433,7 @@ export default function PracticeOverlay({
 
           {!hasDrawn && (
             <p className="animate-flicker max-w-[17rem] text-right text-base italic leading-relaxed text-parchment/72">
-              Trace the glowing path in one unbroken movement — either press and
+              Trace the glowing path in one unbroken movement. Either press and
               drag, or click once to begin and click again to finish.
             </p>
           )}

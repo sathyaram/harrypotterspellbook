@@ -39,7 +39,7 @@ const siteUrl =
 
 const title = "The Grimoire of Practical Wandwork";
 const description =
-  "88 spells, each with its incantation, its colour and the movement of the wand that carries it. Trace the movement yourself — the wand knows whether you meant it.";
+  "88 spells, each with its incantation, its colour and the movement of the wand that carries it. Trace the movement yourself. The wand knows whether you meant it.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

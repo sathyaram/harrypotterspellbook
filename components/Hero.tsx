@@ -107,7 +107,7 @@ export default function Hero({ count }: { count: number }) {
         <p className="animate-rise mt-8 max-w-xl text-lg leading-relaxed text-parchment/65 sm:text-xl [animation-delay:1.4s]">
           {count} spells, each with its incantation, its colour and the movement
           of the wand that carries it. Choose one, and practise the movement
-          yourself — the wand will know whether you meant it.
+          yourself. The wand will know whether you meant it.
         </p>
 
         <a

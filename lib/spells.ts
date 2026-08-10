@@ -65,7 +65,7 @@ export const SPELLS: Spell[] = [
     type: "Charm",
     color: "#fff3c4",
     description:
-      "Kindles a steady white light at the wand tip — the first friend of anyone lost in a dark corridor.",
+      "Kindles a steady white light at the wand tip. The first friend of anyone lost in a dark corridor.",
     difficulty: 1,
     gesture: "thrust",
   },
@@ -98,7 +98,7 @@ export const SPELLS: Spell[] = [
     type: "Charm",
     color: "#8a7fd4",
     description:
-      "Seals a door with a soft, unpleasant squelch — the sound of a lock that does not want to be picked.",
+      "Seals a door with a soft, unpleasant squelch, the sound of a lock that does not want to be picked.",
     difficulty: 2,
     gesture: "spiralIn",
   },
@@ -120,7 +120,7 @@ export const SPELLS: Spell[] = [
     type: "Charm",
     color: "#8fd7ff",
     description:
-      "The exact opposite of Accio — hurls an object firmly away from the caster.",
+      "The exact opposite of Accio. Hurls an object firmly away from the caster.",
     difficulty: 2,
     gesture: "thrust",
     source: "Games",
@@ -176,7 +176,7 @@ export const SPELLS: Spell[] = [
     type: "Charm",
     color: "#7fd3f0",
     description:
-      "Extends a shield over a whole area rather than a single body — the first spell you cast around a campsite.",
+      "Extends a shield over a whole area rather than a single body. The first spell you cast around a campsite.",
     difficulty: 4,
     gesture: "circle",
   },
@@ -220,7 +220,7 @@ export const SPELLS: Spell[] = [
     type: "Charm",
     color: "#b8e6f5",
     description:
-      "Stops moving objects and creatures dead in the air — the answer to a room full of loosed pixies.",
+      "Stops moving objects and creatures dead in the air, which is the answer to a room full of loosed pixies.",
     difficulty: 2,
     gesture: "square",
   },
@@ -351,7 +351,7 @@ export const SPELLS: Spell[] = [
     type: "Transfiguration",
     color: "#7a7fa8",
     description:
-      "Sends the target into non-being — that is to say, into everything. O.W.L. standard.",
+      "Sends the target into non-being; that is to say, into everything. O.W.L. standard.",
     difficulty: 4,
     gesture: "spiralIn",
   },
@@ -416,7 +416,7 @@ export const SPELLS: Spell[] = [
     type: "Charm",
     color: "#d8d8f0",
     description:
-      "Doubles the target over with helpless laughter — a duelling spell that wins by exhaustion.",
+      "Doubles the target over with helpless laughter, a duelling spell that wins by exhaustion.",
     difficulty: 2,
     gesture: "helix",
   },
@@ -620,7 +620,7 @@ export const SPELLS: Spell[] = [
     type: "Charm",
     color: "#a8f0e0",
     description:
-      "Scrubs a surface — or a mouth — thoroughly clean. Not gentle when used on a person.",
+      "Scrubs a surface, or a mouth, thoroughly clean. Not gentle when used on a person.",
     difficulty: 1,
     gesture: "square",
   },
@@ -651,7 +651,7 @@ export const SPELLS: Spell[] = [
     type: "Healing",
     color: "#ffb3c1",
     description:
-      "Mends minor injuries — a broken nose clicks straight with a flash of heat, then cold.",
+      "Mends minor injuries. A broken nose clicks straight with a flash of heat, then cold.",
     difficulty: 3,
     gesture: "crescent",
   },
@@ -735,7 +735,7 @@ export const SPELLS: Spell[] = [
     type: "Jinx",
     color: "#ffb84d",
     description:
-      "Forces the target to release whatever it is holding — chains, ropes, or a grip on your ankle.",
+      "Forces the target to release whatever it is holding: chains, ropes, or a grip on your ankle.",
     difficulty: 3,
     gesture: "flick",
   },
@@ -757,7 +757,7 @@ export const SPELLS: Spell[] = [
     type: "Charm",
     color: "#ff6b35",
     description:
-      "Draws burning lines in the air that hang there — for marking a door you'll need to find again.",
+      "Draws burning lines in the air that hang there, for marking a door you'll need to find again.",
     difficulty: 2,
     gesture: "crescent",
   },
@@ -834,7 +834,7 @@ export const SPELLS: Spell[] = [
     type: "Dark Arts",
     color: "#e03a1f",
     description:
-      "Inflicts unbearable pain. You need to mean it — righteous anger won't do. Unforgivable.",
+      "Inflicts unbearable pain. You need to mean it; righteous anger won't do. Unforgivable.",
     difficulty: 5,
     gesture: "zigzag",
   },
@@ -885,7 +885,7 @@ export const SPELLS: Spell[] = [
     type: "Charm",
     color: "#fff8dd",
     description:
-      "Lumos taken to its limit — a blinding ball of light rather than a wand tip's glow.",
+      "Lumos taken to its limit, a blinding ball of light rather than a wand tip's glow.",
     difficulty: 2,
     gesture: "star",
     source: "Films",
@@ -962,7 +962,7 @@ export const SPELLS: Spell[] = [
     type: "Charm",
     color: "#b6f0d8",
     description:
-      "Scrubs away ectoplasm — the residue a ghost leaves behind. Of no use whatsoever on anything living.",
+      "Scrubs away ectoplasm, the residue a ghost leaves behind. Of no use whatsoever on anything living.",
     difficulty: 2,
     gesture: "cutThrough",
     source: "Games",
@@ -998,7 +998,7 @@ export const SPELLS: Spell[] = [
     type: "Charm",
     color: "#6fc46f",
     description:
-      "Rushes a plant through a season of growth in seconds — bud to flower while you watch.",
+      "Rushes a plant through a season of growth in seconds, bud to flower while you watch.",
     difficulty: 2,
     gesture: "spiral",
     source: "Games",
@@ -1022,7 +1022,7 @@ export const SPELLS: Spell[] = [
     type: "Jinx",
     color: "#ffd1e8",
     description:
-      "Sets the target squirming and helpless with laughter — a gentler cousin of Rictusempra.",
+      "Sets the target squirming and helpless with laughter, a gentler cousin of Rictusempra.",
     difficulty: 1,
     gesture: "zigzag",
     source: "Games",
