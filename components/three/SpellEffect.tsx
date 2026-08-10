@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import {
   EFFECT_PRESETS,
@@ -292,11 +292,16 @@ const SHIELD_FRAG = /* glsl */ `
     // Fresnel: the dome is only really visible where it turns away from you.
     float f = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 2.2);
 
-    // Faint hexagonal shimmer travelling over the surface.
-    float ripple = 0.5 + 0.5 * sin(vNormal.y * 24.0 - uTime * 5.0);
+    // Faint shimmer travelling over the surface. Kept shallow and slow: at the
+    // old amplitude and speed this modulated a screen-filling additive surface,
+    // which read as the whole page strobing.
+    float ripple = 0.5 + 0.5 * sin(vNormal.y * 18.0 - uTime * 2.2);
 
-    float alpha = f * uOpacity * (0.55 + 0.45 * ripple);
-    gl_FragColor = vec4(uColor * (1.2 + ripple * 0.5), alpha);
+    float alpha = f * uOpacity * (0.5 + 0.3 * ripple);
+
+    // Deliberately below 1.0. Anything brighter than white here is pure fuel
+    // for the bloom pass, and the dome covers most of the frame.
+    gl_FragColor = vec4(uColor * (0.55 + 0.2 * ripple), alpha);
   }
 `;
 
@@ -304,6 +309,12 @@ function ShieldDome({ color }: { color: THREE.Color }) {
   const mesh = useRef<THREE.Mesh>(null);
   const material = useRef<THREE.ShaderMaterial>(null);
   const t = useRef(0);
+
+  // The dome used to grow to a fixed 2.6 world units, which is wider than the
+  // viewport is tall — it filled the screen instead of reading as a shield in
+  // front of you. Size it against the viewport so it stays a dome at any size.
+  const viewport = useThree((state) => state.viewport);
+  const radius = (Math.min(viewport.width, viewport.height) / 2) * 0.62;
 
   const uniforms = useMemo(
     () => ({
@@ -325,8 +336,8 @@ function ShieldDome({ color }: { color: THREE.Color }) {
       u.uOpacity.value = open * fade;
     }
     if (mesh.current) {
-      const s = 1 + (1 - Math.exp(-t.current * 9)) * 1.6;
-      mesh.current.scale.setScalar(s);
+      const grow = 0.45 + (1 - Math.exp(-t.current * 9)) * 0.55;
+      mesh.current.scale.setScalar(radius * grow);
       mesh.current.rotation.y += delta * 0.35;
     }
   });
@@ -343,7 +354,7 @@ function ShieldDome({ color }: { color: THREE.Color }) {
             fragmentShader: SHIELD_FRAG,
             transparent: true,
             depthWrite: false,
-            side: THREE.DoubleSide,
+            side: THREE.BackSide,
             blending: THREE.AdditiveBlending,
           },
         ]}
@@ -416,7 +427,7 @@ export default function SpellEffect({
       <Shockwave color={threeColor} />
       {kind === "beam" && <Bolt color={threeColor} direction={dir} />}
       {kind === "shield" && <ShieldDome color={threeColor} />}
-      <pointLight color={threeColor} intensity={kind === "fire" ? 26 : 16} distance={9} decay={2} />
+      <pointLight color={threeColor} intensity={kind === "fire" ? 26 : kind === "shield" ? 7 : 16} distance={9} decay={2} />
     </group>
   );
 }
