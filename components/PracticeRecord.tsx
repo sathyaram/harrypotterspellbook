@@ -8,9 +8,11 @@ import { SPELLS } from "@/lib/spells";
  * The visitor's own standing: every spell they've attempted, ranked by best
  * accuracy. Lives in localStorage, so it's per-browser and needs no account.
  */
-/** Must match the .wiping animation duration in globals.css. */
-const WIPE_MS = 300;
-/** Must match the .collapsible transition duration in globals.css. */
+/**
+ * How long the panel takes to close. The .wiping blur in globals.css runs
+ * concurrently and is shorter, so the contents dissolve while the box shrinks
+ * rather than after it.
+ */
 const COLLAPSE_MS = 460;
 
 export default function PracticeRecordPanel({
