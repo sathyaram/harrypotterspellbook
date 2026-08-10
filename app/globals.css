@@ -357,9 +357,34 @@ body {
   }
 }
 
+/* Collapsing an element to nothing, including the space it occupied.
+   grid-template-rows 1fr -> 0fr is the one way to transition to an auto height
+   without measuring it in JS; the child needs min-height:0 and overflow:hidden
+   or it refuses to shrink. Without this the panel unmounted outright and
+   everything below it jumped up. */
+@layer components {
+  .collapsible {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 460ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 300ms ease;
+  }
+
+  .collapsible > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .collapsible.is-collapsed {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
 /* Obliviate: the record blurs and washes out before it is actually cleared. */
 .wiping {
-  animation: wipe-out 460ms cubic-bezier(0.4, 0, 0.9, 0.4) both;
+  animation: wipe-out 300ms cubic-bezier(0.4, 0, 0.9, 0.4) both;
   pointer-events: none;
 }
 

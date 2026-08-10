@@ -9,7 +9,9 @@ import { SPELLS } from "@/lib/spells";
  * accuracy. Lives in localStorage, so it's per-browser and needs no account.
  */
 /** Must match the .wiping animation duration in globals.css. */
-const WIPE_MS = 460;
+const WIPE_MS = 300;
+/** Must match the .collapsible transition duration in globals.css. */
+const COLLAPSE_MS = 460;
 
 export default function PracticeRecordPanel({
   record,
@@ -27,24 +29,43 @@ export default function PracticeRecordPanel({
 
   const stats = useMemo(() => summarise(record), [record]);
 
-  // Obliviate plays the wipe first, then actually clears — the record blurring
-  // away is the whole point of the spell's name.
+  /**
+   * Obliviate runs in two beats before anything is actually deleted:
+   * the record blurs away, then the space it occupied closes.
+   *
+   * The second beat matters as much as the first. Fading the contents and then
+   * unmounting outright left the panel's full height vanishing in one frame,
+   * so the whole index below snapped upward.
+   */
   const [wiping, setWiping] = useState(false);
-  const wipeTimer = useRef<number | null>(null);
+  const [collapsing, setCollapsing] = useState(false);
+  const timers = useRef<number[]>([]);
+
+  useEffect(() => {
+    const pending = timers.current;
+    return () => pending.forEach(window.clearTimeout);
+  }, []);
 
   const obliviate = useCallback(() => {
-    if (wipeTimer.current !== null) return;
+    if (timers.current.length) return; // already going
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       clearRecord();
       return;
     }
+
     setWiping(true);
-    wipeTimer.current = window.setTimeout(() => {
-      clearRecord();
-      wipeTimer.current = null;
-      setWiping(false);
-    }, WIPE_MS);
+    timers.current.push(
+      // Start closing the gap slightly before the fade finishes, so the two
+      // read as one movement rather than two steps.
+      window.setTimeout(() => setCollapsing(true), WIPE_MS * 0.8),
+      window.setTimeout(() => {
+        clearRecord();
+        timers.current = [];
+        setWiping(false);
+        setCollapsing(false);
+      }, WIPE_MS * 0.8 + COLLAPSE_MS),
+    );
   }, []);
 
   // The phone bar is fixed, so on load it would sit on top of the hero title.
@@ -76,8 +97,8 @@ export default function PracticeRecordPanel({
           down, and it sits below the practice overlay's z-50 so opening a spell
           covers it. The ranked list is desktop-only — it needs the width. */}
       <div
-        className={`fixed inset-x-0 top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-md transition-transform duration-500 sm:hidden ${
-          pastHero ? "translate-y-0" : "-translate-y-full"
+        className={`fixed inset-x-0 top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-md transition-all duration-500 sm:hidden ${
+          pastHero && !wiping ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
         }`}
       >
         <dl className="mx-auto flex max-w-lg items-center justify-between gap-2 px-4 py-2">
@@ -97,8 +118,10 @@ export default function PracticeRecordPanel({
         </dl>
       </div>
 
-      <section className="mx-auto mb-20 hidden max-w-3xl sm:block">
-        <div className="rounded-2xl border border-gold/15 bg-white/[0.02] p-7">
+      <section className="mx-auto hidden max-w-3xl sm:block">
+        <div className={`collapsible ${collapsing ? "is-collapsed" : ""}`}>
+        <div>
+        <div className="mb-20 rounded-2xl border border-gold/15 bg-white/[0.02] p-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h3 className="gold-text font-display text-2xl">Your Practice Record</h3>
@@ -187,6 +210,8 @@ export default function PracticeRecordPanel({
             </li>
           ))}
         </ol>
+        </div>
+        </div>
         </div>
       </section>
     </>
