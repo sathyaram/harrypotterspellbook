@@ -121,15 +121,6 @@ export default function Hero({ count }: { count: number }) {
         </a>
       </div>
 
-      {/* A wand, resting at an angle, drawn in pure CSS. */}
-      <div
-        aria-hidden
-        className="animate-float pointer-events-none absolute bottom-[8%] right-[8%] hidden h-48 w-48 lg:block"
-      >
-        <div className="absolute left-1/2 top-1/2 h-[2px] w-40 -translate-x-1/2 -translate-y-1/2 -rotate-[32deg] rounded-full bg-gradient-to-r from-[#2a1c12] via-[#5a4230] to-[#c9a227]" />
-        <div className="animate-flicker absolute right-[6px] top-[36px] h-3 w-3 rounded-full bg-gold-soft blur-[2px]" />
-        <div className="animate-flicker absolute right-[-14px] top-[16px] h-12 w-12 rounded-full bg-gold/30 blur-2xl" />
-      </div>
     </header>
   );
 }

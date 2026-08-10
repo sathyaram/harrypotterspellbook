@@ -16,22 +16,11 @@
   --font-body: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-script: var(--font-tangerine), "Tangerine", cursive;
 
-  --animate-drift: drift 90s linear infinite;
-  --animate-twinkle: twinkle 4s ease-in-out infinite;
-  --animate-float: float 7s ease-in-out infinite;
   --animate-flicker: flicker 5s ease-in-out infinite;
   --animate-rise: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes drift {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, -25%, 0);
-  }
-}
-
+/* Driven inline by the score button's equaliser bars. */
 @keyframes twinkle {
   0%,
   100% {
@@ -39,16 +28,6 @@
   }
   50% {
     opacity: 1;
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-18px) rotate(3deg);
   }
 }
 
